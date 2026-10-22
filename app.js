@@ -1,0 +1,413 @@
+const form = document.querySelector("#quotation-form");
+const itemsContainer = document.querySelector("#line-items");
+const previewItems = document.querySelector("#preview-items");
+const saveStatus = document.querySelector("#save-status");
+const storageKey = "quotation-studio-draft-v2";
+const clientsStorageKey = "quotation-studio-clients-v1";
+const savedClientSelect = document.querySelector("#saved-client-select");
+const clientStatus = document.querySelector("#client-status");
+const removeClientButton = document.querySelector("#remove-client-button");
+
+const defaults = {
+  currency: "LKR",
+  taxRate: "18",
+  number: "26JUN_BENJ_026",
+  documentTitle: "TAX INVOICE",
+  accountNumber: "3003725",
+};
+
+function makeLineItem(item = {}) {
+  const row = document.createElement("div");
+  row.className = "line-row";
+
+  const reference = document.createElement("input");
+  reference.type = "text";
+  reference.placeholder = "1";
+  reference.setAttribute("aria-label", "Item reference");
+  reference.value = item.ref ?? "";
+
+  const description = document.createElement("textarea");
+  description.rows = 1;
+  description.placeholder = "Description";
+  description.setAttribute("aria-label", "Item description");
+  description.value = item.description ?? "";
+
+  const quantity = document.createElement("input");
+  quantity.type = "number";
+  quantity.min = "0";
+  quantity.step = "any";
+  quantity.value = item.quantity ?? "1";
+  quantity.setAttribute("aria-label", "Quantity");
+
+  const price = document.createElement("input");
+  price.type = "number";
+  price.min = "0";
+  price.step = "0.01";
+  price.placeholder = "0.00";
+  price.value = item.price ?? "";
+  price.setAttribute("aria-label", "Unit price");
+
+  const unit = document.createElement("input");
+  unit.type = "text";
+  unit.placeholder = "Day";
+  unit.value = item.unit ?? "";
+  unit.setAttribute("aria-label", "Price unit");
+
+  const amount = document.createElement("span");
+  amount.className = "line-amount";
+  amount.textContent = "LKR 0.00";
+
+  const remove = document.createElement("button");
+  remove.className = "remove-item";
+  remove.type = "button";
+  remove.setAttribute("aria-label", "Remove item");
+  remove.textContent = "×";
+  remove.addEventListener("click", () => {
+    if (itemsContainer.children.length === 1) {
+      reference.value = "";
+      description.value = "";
+      quantity.value = "1";
+      price.value = "";
+      unit.value = "";
+    } else {
+      row.remove();
+    }
+    updatePreview();
+  });
+
+  for (const input of [reference, description, quantity, price, unit]) {
+    input.addEventListener("input", updatePreview);
+  }
+
+  row.append(reference, description, quantity, price, unit, amount, remove);
+  itemsContainer.append(row);
+}
+
+function getCurrency() {
+  return form.elements.currency.value || defaults.currency;
+}
+
+function formatMoney(value, decimals = 0) {
+  const currency = getCurrency();
+  const digits = currency === "JPY" ? 0 : decimals;
+  const formatted = new Intl.NumberFormat("en", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(Number.isFinite(value) ? value : 0);
+  return `${formatted} ${currency}`;
+}
+
+function setPreviewValue(name, value, fallback = "") {
+  document.querySelectorAll(`[data-preview="${name}"]`).forEach((element) => {
+    element.textContent = value || fallback;
+  });
+}
+
+function dateForPreview(value) {
+  if (!value) return "—";
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+}
+
+const smallNumberWords = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+  "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+  "seventeen", "eighteen", "nineteen",
+];
+const tensNumberWords = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+function numberToWords(number) {
+  if (number < 20) return smallNumberWords[number];
+  if (number < 100) {
+    const remainder = number % 10;
+    return `${tensNumberWords[Math.floor(number / 10)]}${remainder ? ` ${smallNumberWords[remainder]}` : ""}`;
+  }
+  if (number < 1000) {
+    const remainder = number % 100;
+    return `${smallNumberWords[Math.floor(number / 100)]} hundred${remainder ? ` ${numberToWords(remainder)}` : ""}`;
+  }
+  for (const [size, label] of [[1_000_000_000, "billion"], [1_000_000, "million"], [1_000, "thousand"]]) {
+    if (number >= size) {
+      const quotient = Math.floor(number / size);
+      const remainder = number % size;
+      return `${numberToWords(quotient)} ${label}${remainder ? ` ${numberToWords(remainder)}` : ""}`;
+    }
+  }
+  return "";
+}
+
+function updatePreview() {
+  const data = new FormData(form);
+  for (const [name, value] of data.entries()) {
+    if (name !== "taxRate" && name !== "amountWords") setPreviewValue(name, String(value).trim());
+  }
+
+  const documentTitle = String(data.get("documentTitle") || defaults.documentTitle);
+  document.querySelector("#editor-heading").textContent =
+    documentTitle === "QUOTATION" ? "New quotation" : "New tax invoice";
+  document.title = `${documentTitle === "QUOTATION" ? "Quotation" : "Tax Invoice"} | Hokusei Invoice Studio`;
+  setPreviewValue("date", dateForPreview(String(data.get("date") || "")));
+
+  const rows = [...itemsContainer.querySelectorAll(".line-row")];
+  previewItems.replaceChildren();
+  let subtotal = 0;
+  rows.forEach((row) => {
+    const [referenceInput, descriptionInput, quantityInput, priceInput, unitInput] = row.querySelectorAll("input, textarea");
+    const quantity = Math.max(0, Number(quantityInput.value) || 0);
+    const price = Math.max(0, Number(priceInput.value) || 0);
+    const amount = quantity * price;
+    subtotal += amount;
+    row.querySelector(".line-amount").textContent = formatMoney(amount, 2);
+
+    const previewRow = document.createElement("tr");
+    const referenceCell = document.createElement("td");
+    const descriptionCell = document.createElement("td");
+    const quantityCell = document.createElement("td");
+    const priceCell = document.createElement("td");
+    const amountCell = document.createElement("td");
+    referenceCell.textContent = referenceInput.value.trim();
+    descriptionCell.textContent = descriptionInput.value.trim();
+    quantityCell.textContent = new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(quantity);
+    priceCell.textContent = `${formatMoney(price, 2)}${unitInput.value.trim() ? `/${unitInput.value.trim().replace(/^\//, "")}` : ""}`;
+    amountCell.textContent = formatMoney(amount, 2);
+    previewRow.append(referenceCell, descriptionCell, quantityCell, priceCell, amountCell);
+    previewItems.append(previewRow);
+  });
+
+  for (let index = rows.length; index < 6; index += 1) {
+    const emptyRow = document.createElement("tr");
+    for (let cell = 0; cell < 5; cell += 1) emptyRow.append(document.createElement("td"));
+    previewItems.append(emptyRow);
+  }
+
+  const taxRate = Math.min(100, Math.max(0, Number(data.get("taxRate")) || 0));
+  const tax = subtotal * taxRate / 100;
+  const total = subtotal + tax;
+  const totalCents = Math.round(total * 100);
+  const wholeAmount = Math.floor(totalCents / 100);
+  const cents = totalCents % 100;
+  const words = numberToWords(wholeAmount);
+  const amountWords = `${words ? words[0].toUpperCase() + words.slice(1) : "Zero"}${cents ? ` and ${cents}/100` : ""}`;
+  form.elements.amountWords.value = amountWords;
+  setPreviewValue("amountWords", amountWords);
+  setPreviewValue("subtotal", formatMoney(subtotal));
+  setPreviewValue("tax", formatMoney(tax));
+  setPreviewValue("tax-label", `${new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(taxRate)}%`);
+  setPreviewValue("total", formatMoney(total));
+
+  window.clearTimeout(updatePreview.saveTimeout);
+  saveStatus.textContent = "Saving…";
+  updatePreview.saveTimeout = window.setTimeout(saveDraft, 200);
+}
+
+function saveDraft() {
+  const draft = {
+    fields: Object.fromEntries(new FormData(form).entries()),
+    items: [...itemsContainer.querySelectorAll(".line-row")].map((row) => {
+      const [ref, description, quantity, price, unit] = row.querySelectorAll("input, textarea");
+      return {
+        ref: ref.value,
+        description: description.value,
+        quantity: quantity.value,
+        price: price.value,
+        unit: unit.value,
+      };
+    }),
+  };
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(draft));
+    saveStatus.textContent = "All changes saved";
+  } catch (error) {
+    saveStatus.textContent = "Could not save in this browser";
+    console.error("Unable to save quotation draft.", error);
+  }
+}
+
+function readSavedClients() {
+  try {
+    const clients = JSON.parse(localStorage.getItem(clientsStorageKey) || "[]");
+    if (!Array.isArray(clients)) throw new TypeError("Saved clients must be a list.");
+    return clients.filter((client) =>
+      client &&
+      typeof client.id === "string" &&
+      typeof client.name === "string" &&
+      typeof client.address === "string"
+    );
+  } catch (error) {
+    console.error("Unable to read saved clients.", error);
+    setClientStatus("Could not load saved clients from this browser.", true);
+    return [];
+  }
+}
+
+function setClientStatus(message, isError = false) {
+  clientStatus.textContent = message;
+  clientStatus.classList.toggle("error", isError);
+}
+
+function renderSavedClients(selectedId = "") {
+  const clients = readSavedClients();
+  savedClientSelect.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = clients.length ? "Select a saved client…" : "No saved clients yet";
+  savedClientSelect.append(placeholder);
+
+  clients.forEach((client) => {
+    const option = document.createElement("option");
+    option.value = client.id;
+    option.textContent = client.name;
+    savedClientSelect.append(option);
+  });
+  savedClientSelect.value = selectedId;
+  removeClientButton.disabled = !savedClientSelect.value;
+}
+
+function saveCurrentClient() {
+  const name = form.elements.clientName.value.trim();
+  if (!name) {
+    setClientStatus("Enter a client or company name before saving.", true);
+    form.elements.clientName.focus();
+    return;
+  }
+
+  const client = {
+    name,
+    email: form.elements.clientEmail.value.trim(),
+    address: form.elements.clientAddress.value.trim(),
+    phone: form.elements.clientPhone.value.trim(),
+    vat: form.elements.clientVat.value.trim(),
+  };
+  const clients = readSavedClients();
+  const existing = clients.find((saved) => saved.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (existing) {
+    Object.assign(existing, client);
+  } else {
+    client.id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    clients.push(client);
+  }
+
+  try {
+    localStorage.setItem(clientsStorageKey, JSON.stringify(clients));
+    const selected = existing ? existing.id : clients.at(-1).id;
+    renderSavedClients(selected);
+    setClientStatus(`Saved “${name}” for next time.`);
+  } catch (error) {
+    console.error("Unable to save client.", error);
+    setClientStatus("Could not save this client in the browser.", true);
+  }
+}
+
+function loadSelectedClient() {
+  const client = readSavedClients().find((saved) => saved.id === savedClientSelect.value);
+  removeClientButton.disabled = !client;
+  if (!client) return;
+  form.elements.clientName.value = client.name;
+  form.elements.clientEmail.value = client.email || "";
+  form.elements.clientAddress.value = client.address;
+  form.elements.clientPhone.value = client.phone || "";
+  form.elements.clientVat.value = client.vat || "";
+  setClientStatus(`Loaded “${client.name}”.`);
+  updatePreview();
+}
+
+function removeSelectedClient() {
+  const selectedId = savedClientSelect.value;
+  if (!selectedId) return;
+  const clients = readSavedClients();
+  const client = clients.find((saved) => saved.id === selectedId);
+  if (!client || !window.confirm(`Remove “${client.name}” from saved clients?`)) return;
+
+  try {
+    localStorage.setItem(clientsStorageKey, JSON.stringify(clients.filter((saved) => saved.id !== selectedId)));
+    renderSavedClients();
+    setClientStatus(`Removed “${client.name}”. The current quotation details are unchanged.`);
+  } catch (error) {
+    console.error("Unable to remove saved client.", error);
+    setClientStatus("Could not remove this client from the browser.", true);
+  }
+}
+
+function restoreDraft() {
+  let draft;
+  try {
+    draft = JSON.parse(localStorage.getItem(storageKey) || "null");
+  } catch (error) {
+    console.error("Unable to read saved quotation draft.", error);
+    return false;
+  }
+  if (!draft || typeof draft !== "object") return false;
+
+  if (draft.fields && typeof draft.fields === "object") {
+    for (const [name, value] of Object.entries(draft.fields)) {
+      const field = form.elements.namedItem(name);
+      if (field && typeof value === "string") field.value = value;
+    }
+  }
+  if (!form.elements.accountNumber.value.trim()) {
+    form.elements.accountNumber.value = defaults.accountNumber;
+  }
+  if (Array.isArray(draft.items) && draft.items.length) {
+    itemsContainer.replaceChildren();
+    draft.items.forEach(makeLineItem);
+  }
+  return true;
+}
+
+function startOver() {
+  if (!window.confirm("Start a new quotation? This will clear the current draft from this browser.")) return;
+  window.clearTimeout(updatePreview.saveTimeout);
+  localStorage.removeItem(storageKey);
+  form.reset();
+  form.elements.number.value = defaults.number;
+  form.elements.documentTitle.value = defaults.documentTitle;
+  form.elements.currency.value = defaults.currency;
+  form.elements.taxRate.value = defaults.taxRate;
+  form.elements.accountNumber.value = defaults.accountNumber;
+  const today = new Date();
+  form.elements.date.value = "2026-12-06";
+  itemsContainer.replaceChildren();
+  makeLineItem(defaultLineItem);
+  updatePreview();
+}
+
+function initializeDates() {
+  form.elements.date.value = "2026-12-06";
+}
+
+const defaultLineItem = {
+  ref: "1",
+  description: "10 Ton Crane working charges\nincluding transport charges,\non 06/12/2026. (For 6 Hours)",
+  quantity: "1",
+  price: "60000",
+  unit: "Day",
+};
+
+document.querySelector("#add-item-button").addEventListener("click", () => {
+  makeLineItem();
+  updatePreview();
+});
+document.querySelector("#print-button").addEventListener("click", () => window.print());
+document.querySelector("#preview-print-button").addEventListener("click", () => window.print());
+document.querySelector("#clear-button").addEventListener("click", startOver);
+document.querySelector("#save-client-button").addEventListener("click", saveCurrentClient);
+savedClientSelect.addEventListener("change", loadSelectedClient);
+removeClientButton.addEventListener("click", removeSelectedClient);
+form.addEventListener("input", updatePreview);
+form.addEventListener("change", updatePreview);
+
+initializeDates();
+form.elements.number.value = defaults.number;
+form.elements.documentTitle.value = defaults.documentTitle;
+form.elements.currency.value = defaults.currency;
+form.elements.taxRate.value = defaults.taxRate;
+form.elements.accountNumber.value = defaults.accountNumber;
+makeLineItem(defaultLineItem);
+restoreDraft();
+renderSavedClients();
+updatePreview();
