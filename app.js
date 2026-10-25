@@ -228,6 +228,58 @@ function saveDraft() {
   }
 }
 
+function saveDraftNow() {
+  window.clearTimeout(updatePreview.saveTimeout);
+  saveDraft();
+}
+
+function sendEmail() {
+  const emailInput = form.elements.clientEmail;
+  const email = emailInput.value.trim();
+  if (!email) {
+    setClientStatus("Enter the customer's email address before sending.", true);
+    emailInput.focus();
+    return;
+  }
+  if (!emailInput.checkValidity()) {
+    setClientStatus("Enter a valid customer email address before sending.", true);
+    emailInput.reportValidity();
+    emailInput.focus();
+    return;
+  }
+
+  saveDraftNow();
+  const documentTitle = form.elements.documentTitle.value;
+  const invoiceNumber = form.elements.number.value.trim();
+  const total = document.querySelector('[data-preview="total"]').textContent;
+  const subject = `${documentTitle} ${invoiceNumber}`.trim();
+  const body = [
+    `Hello ${form.elements.clientName.value.trim() || "there"},`,
+    "",
+    `Please find the ${documentTitle.toLowerCase()} details below.`,
+    `Document number: ${invoiceNumber}`,
+    `Total: ${total}`,
+    "",
+    "Regards,",
+    form.elements.businessName.value.trim(),
+  ].join("\n");
+
+  const composeUrl = new URL("https://mail.google.com/mail/");
+  composeUrl.searchParams.set("view", "cm");
+  composeUrl.searchParams.set("fs", "1");
+  composeUrl.searchParams.set("to", email);
+  composeUrl.searchParams.set("su", subject);
+  composeUrl.searchParams.set("body", body);
+
+  const composeWindow = window.open(composeUrl, "_blank");
+  if (!composeWindow) {
+    setClientStatus("Gmail was blocked. Allow pop-ups for this page and try again.", true);
+    return;
+  }
+  composeWindow.opener = null;
+  setClientStatus("Gmail opened. Save as PDF and attach the file before sending.");
+}
+
 function readSavedClients() {
   try {
     const clients = JSON.parse(localStorage.getItem(clientsStorageKey) || "[]");
@@ -395,6 +447,8 @@ document.querySelector("#add-item-button").addEventListener("click", () => {
 document.querySelector("#print-button").addEventListener("click", () => window.print());
 document.querySelector("#preview-print-button").addEventListener("click", () => window.print());
 document.querySelector("#clear-button").addEventListener("click", startOver);
+document.querySelector("#save-button").addEventListener("click", saveDraftNow);
+document.querySelector("#email-button").addEventListener("click", sendEmail);
 document.querySelector("#save-client-button").addEventListener("click", saveCurrentClient);
 savedClientSelect.addEventListener("change", loadSelectedClient);
 removeClientButton.addEventListener("click", removeSelectedClient);
