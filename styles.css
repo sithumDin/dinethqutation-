@@ -263,6 +263,7 @@ h1 { margin-bottom: 7px; font: 700 25px "Manrope", sans-serif; letter-spacing: -
   overflow-wrap: anywhere;
 }
 body[data-company="rm-punchimenike"] .brand { gap: 0; }
+body[data-company="rm-punchimenike"] .brand-mark { width: 176px; height: auto; }
 body[data-company="rm-punchimenike"] .invoice-logo-frame { background: transparent; }
 .invoice-company-details, .invoice-contact { display: flex; min-width: 0; flex-direction: column; gap: .45cqw; padding-top: .45cqw; font-size: 1.55cqw; line-height: 1.25; overflow-wrap: anywhere; }
 .invoice-company-details strong { font-size: 1.85cqw; }

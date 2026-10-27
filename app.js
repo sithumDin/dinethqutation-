@@ -15,6 +15,7 @@ const otherRecipientEmail = document.querySelector("#other-recipient-email");
 const companyProfiles = {
   "rm-punchimenike": {
     name: "R M Punchimenike",
+    logo: "assets/rm-punchimenike-logo.png",
     email: "hokuseimahesh@gmail.com",
     address: "No: 103, Negombo Road, Pannala",
     phone: "+94 773 693 668",
@@ -529,13 +530,19 @@ function applyCompanyProfile() {
   document.body.dataset.company = companyId;
   document.title = `${companyProfile.name} Invoice Studio`;
   document.querySelector("#editor-heading").textContent = `${companyProfile.name} invoice builder`;
-  document.querySelector("#brand-name").textContent = companyProfile.name;
-  document.querySelector(".brand-mark").hidden = true;
+  const brandName = document.querySelector("#brand-name");
+  brandName.textContent = companyProfile.name;
+  brandName.hidden = true;
+  const brandMark = document.querySelector(".brand-mark");
+  brandMark.src = companyProfile.logo;
+  brandMark.alt = companyProfile.name;
+  brandMark.hidden = false;
   const invoiceLogo = document.querySelector(".invoice-logo-frame img");
-  invoiceLogo.hidden = true;
+  invoiceLogo.src = companyProfile.logo;
+  invoiceLogo.alt = companyProfile.name;
+  invoiceLogo.hidden = false;
   const invoiceWordmark = document.querySelector("#invoice-wordmark");
-  invoiceWordmark.textContent = companyProfile.name;
-  invoiceWordmark.hidden = false;
+  invoiceWordmark.hidden = true;
 
   form.elements.businessName.value = companyProfile.name;
   form.elements.businessEmail.value = companyProfile.email;
