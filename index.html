@@ -351,6 +351,37 @@
         <p class="preview-hint">Your quotation is formatted for A4 printing.</p>
       </aside>
     </main>
+    <dialog class="recipient-dialog" id="email-recipient-dialog" aria-labelledby="email-recipient-title" aria-describedby="email-recipient-copy">
+      <form id="email-recipient-form">
+        <h2 id="email-recipient-title">Choose an email recipient</h2>
+        <p class="recipient-dialog-copy" id="email-recipient-copy">Where would you like to send this invoice?</p>
+        <label class="recipient-option">
+          <input id="bill-to-recipient" type="radio" name="emailRecipient" value="bill-to" />
+          <span>
+            <strong>Bill To email</strong>
+            <span id="bill-to-recipient-address"></span>
+          </span>
+        </label>
+        <label class="recipient-option">
+          <input id="other-recipient" type="radio" name="emailRecipient" value="other" />
+          <span>
+            <strong>Another email address</strong>
+            <input
+              class="recipient-email"
+              id="other-recipient-email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@example.com"
+              aria-label="Other recipient email address"
+            />
+          </span>
+        </label>
+        <div class="recipient-dialog-actions">
+          <button class="button button-quiet" type="button" id="cancel-email-button">Cancel</button>
+          <button class="button button-primary" type="submit">Continue to Gmail</button>
+        </div>
+      </form>
+    </dialog>
     <script src="app.js"></script>
   </body>
 </html>

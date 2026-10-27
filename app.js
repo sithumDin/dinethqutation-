@@ -8,6 +8,12 @@ const seededClientsStorageKey = "quotation-studio-seeded-clients-v1";
 const savedClientSelect = document.querySelector("#saved-client-select");
 const clientStatus = document.querySelector("#client-status");
 const removeClientButton = document.querySelector("#remove-client-button");
+const emailRecipientDialog = document.querySelector("#email-recipient-dialog");
+const emailRecipientForm = document.querySelector("#email-recipient-form");
+const billToRecipientOption = document.querySelector("#bill-to-recipient");
+const billToRecipientAddress = document.querySelector("#bill-to-recipient-address");
+const otherRecipientOption = document.querySelector("#other-recipient");
+const otherRecipientEmail = document.querySelector("#other-recipient-email");
 
 const defaults = {
   currency: "LKR",
@@ -260,21 +266,7 @@ function saveDraftNow() {
   saveDraft();
 }
 
-function sendEmail() {
-  const emailInput = form.elements.clientEmail;
-  const email = emailInput.value.trim();
-  if (!email) {
-    setClientStatus("Enter the customer's email address before sending.", true);
-    emailInput.focus();
-    return;
-  }
-  if (!emailInput.checkValidity()) {
-    setClientStatus("Enter a valid customer email address before sending.", true);
-    emailInput.reportValidity();
-    emailInput.focus();
-    return;
-  }
-
+function sendEmail(email) {
   saveDraftNow();
   const documentTitle = form.elements.documentTitle.value;
   const invoiceNumber = form.elements.number.value.trim();
@@ -301,10 +293,28 @@ function sendEmail() {
   const composeWindow = window.open(composeUrl, "_blank");
   if (!composeWindow) {
     setClientStatus("Gmail was blocked. Allow pop-ups for this page and try again.", true);
-    return;
+    return false;
   }
   composeWindow.opener = null;
   setClientStatus("Gmail opened. Save as PDF and attach the file before sending.");
+  return true;
+}
+
+function updateEmailRecipientInput() {
+  const useOtherRecipient = otherRecipientOption.checked;
+  otherRecipientEmail.disabled = !useOtherRecipient;
+  otherRecipientEmail.required = useOtherRecipient;
+}
+
+function openEmailRecipientDialog() {
+  const billToEmail = form.elements.clientEmail.value.trim();
+  billToRecipientOption.disabled = !billToEmail;
+  billToRecipientAddress.textContent = billToEmail || "No Bill To email entered";
+  billToRecipientOption.checked = Boolean(billToEmail);
+  otherRecipientOption.checked = !billToEmail;
+  otherRecipientEmail.value = "";
+  updateEmailRecipientInput();
+  emailRecipientDialog.showModal();
 }
 
 function readSavedClients() {
@@ -509,7 +519,27 @@ document.querySelector("#print-button").addEventListener("click", () => window.p
 document.querySelector("#preview-print-button").addEventListener("click", () => window.print());
 document.querySelector("#clear-button").addEventListener("click", startOver);
 document.querySelector("#save-button").addEventListener("click", saveDraftNow);
-document.querySelector("#email-button").addEventListener("click", sendEmail);
+document.querySelector("#email-button").addEventListener("click", openEmailRecipientDialog);
+document.querySelector("#cancel-email-button").addEventListener("click", () => emailRecipientDialog.close());
+emailRecipientForm.addEventListener("change", updateEmailRecipientInput);
+emailRecipientForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const billToEmailInput = form.elements.clientEmail;
+  const emailInput = otherRecipientOption.checked ? otherRecipientEmail : billToEmailInput;
+  const email = emailInput.value.trim();
+  if (!email) {
+    setClientStatus("Enter an email address before continuing.", true);
+    return;
+  }
+  if (!emailInput.checkValidity()) {
+    setClientStatus("Enter a valid recipient email address before continuing.", true);
+    emailInput.reportValidity();
+    emailInput.focus();
+    return;
+  }
+  if (!sendEmail(email)) return;
+  emailRecipientDialog.close();
+});
 document.querySelector("#save-client-button").addEventListener("click", saveCurrentClient);
 savedClientSelect.addEventListener("change", loadSelectedClient);
 removeClientButton.addEventListener("click", removeSelectedClient);

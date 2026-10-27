@@ -128,6 +128,45 @@ h1 { margin-bottom: 7px; font: 700 25px "Manrope", sans-serif; letter-spacing: -
 .client-status { min-height: 12px; margin: -5px 0 10px; color: #78877d; font-size: 9px; }
 .client-status.error { color: #a3463d; }
 
+.recipient-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  color: var(--ink);
+  box-shadow: 0 20px 60px #17251d33;
+}
+.recipient-dialog::backdrop { background: #17251d80; }
+.recipient-dialog h2 { margin: 0 0 6px; font: 700 17px "Manrope", sans-serif; }
+.recipient-dialog-copy { margin: 0 0 18px; color: var(--muted); font-size: 12px; }
+.recipient-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  color: #48534d;
+  cursor: pointer;
+}
+.recipient-option > input { margin: 2px 0 0; accent-color: var(--green); }
+.recipient-option > span { display: grid; flex: 1; gap: 4px; min-width: 0; font-size: 12px; }
+.recipient-option strong { color: var(--ink); font-size: 12px; }
+.recipient-option span span { color: var(--muted); overflow-wrap: anywhere; }
+.recipient-email {
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid #e1e6e1;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: var(--ink);
+  font: inherit;
+}
+.recipient-email:focus { outline: 2px solid #78a28c; outline-offset: 1px; }
+.recipient-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
 .currency-control { display: flex; justify-content: flex-end; margin: -3px 0 15px; }
 .currency-control .field { width: 225px; }
 .items-editor { border: 1px solid #e5e8e4; border-radius: 7px; background: #fff; overflow: hidden; }
