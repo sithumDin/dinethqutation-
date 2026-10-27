@@ -4,6 +4,7 @@ const previewItems = document.querySelector("#preview-items");
 const saveStatus = document.querySelector("#save-status");
 const storageKey = "quotation-studio-draft-v2";
 const clientsStorageKey = "quotation-studio-clients-v1";
+const seededClientsStorageKey = "quotation-studio-seeded-clients-v1";
 const savedClientSelect = document.querySelector("#saved-client-select");
 const clientStatus = document.querySelector("#client-status");
 const removeClientButton = document.querySelector("#remove-client-button");
@@ -15,6 +16,32 @@ const defaults = {
   documentTitle: "TAX INVOICE",
   accountNumber: "3003725",
 };
+
+const defaultClients = [
+  { name: "Best Pacific Textiles Lanka", phone: "+94 312 030 400", address: "Makandura, Gonawila" },
+  { name: "Nestle Lanka Ltd", phone: "+94 117 794 500", address: "TB Jayah Mawatha, 440, Colombo 10" },
+  { name: "Botanicoir Lanka Pvt Ltd", phone: "+94 312 258 449", address: "Jankurawela, Yogiyana, Dankotuwa", vat: "114446556" },
+  { name: "MAS Intimates - Casualline", phone: "+94 374 699 957", address: "Export Processing Zone, Kandy Road, Mawathagama" },
+  { name: "Browns Group Industrial Park Ltd", phone: "+94 112 663 000", address: "Rahula Mawatha, Minuwangoda Road, Andiambalama", vat: "204000522" },
+  { name: "Recogen (Pvt) Limited", phone: "+94 112 627 000", address: "400, Deans Road, Colombo 10", vat: "134007249" },
+  { name: "Global Rubber Industries Pvt Ltd", phone: "+94 112 598 831", address: "No 28, Joseph's Lane, Colombo 04" },
+  { name: "Jaindi Exports Pvt Ltd", phone: "+94 312 265 607", address: "No. 47, Industrial Estate, Dankotuwa" },
+  { name: "Kandetiya Agro Products Pvt Ltd", phone: "+94 312 297 338", address: "Industrial Park, Makandura, Gonawila", vat: "101049159" },
+  { name: "Jaysons Warehousing Pvt Ltd", phone: "+94 777 422 922", address: "Badalgam Estate, Badalgama" },
+  { name: "Jacobi Carbons Lanka (Pvt) Ltd", phone: "+94 112 577 255", address: "1A, 2nd Floor, Unity Place, Inner Flower Road, Colombo 03", vat: "114423998-7000" },
+  { name: "MAS Fabrics PVT Limited - Matrix", phone: "+94 354 769 700", address: "MAS Fabric Park, Kurunegala Rd, Thulhiriya", vat: "174877734-7000" },
+  { name: "Lankem Ceylon PLC", phone: "+943 756 470 002", address: "Industrial Zone West, Makadura, Gonavila" },
+  { name: "Keells Food Products PLC", phone: "+94 374 933 250", address: "Kandetiya Road, Makandura" },
+  { name: "TRISCHEL FABRIC (PVT) LTD", phone: "+94 114 768 720", address: "MAS Fabric Park, Kurunegala Road, Thulhiriya" },
+  { name: "Metshu Exports (Pvt) Ltd", phone: "+94 312 298 633", address: "Daraluwa, Daraluwa" },
+  { name: "NDC Exports Pvt Ltd", phone: "+94 372 285 774", address: "Nadalagamuwa, Wadumunnegedara" },
+  { name: "Nestle Lanka Ltd (Makandura Branch)", phone: "+94 117 794 500", address: "Makandura, Gonawila" },
+  { name: "OMAGA LINE LTD", phone: "+94 112 565 951", address: "Irabadagama, Sandalankawa" },
+  { name: "Unichela Pvt Ltd - Thurulie Division", phone: "+94 354 768 601", address: "MAS Fabric Park, Kurunegala Rd, Thulhiriya", vat: "114028720-7000" },
+  { name: "MAS Intimates - Slimtex Division", phone: "+94 374 942 222", address: "No: 134, Lionel Jayathilake Mawatha, Kuliyapitiya" },
+  { name: "Silvermill Group of Companies (Pvt) Ltd", phone: "+94 337 389 377", address: "Loluwagoda Mills, Loluwagoda" },
+  { name: "Wanasinghe Holdings Pvt Ltd", phone: "+94 372 245 325", address: "Bowaththa-Siripella Road, Yakvila", vat: "101225933" },
+];
 
 function makeLineItem(item = {}) {
   const row = document.createElement("div");
@@ -297,6 +324,40 @@ function readSavedClients() {
   }
 }
 
+function initializeSavedClients() {
+  try {
+    if (localStorage.getItem(seededClientsStorageKey) === "true") return;
+
+    const clients = JSON.parse(localStorage.getItem(clientsStorageKey) || "[]");
+    if (!Array.isArray(clients)) throw new TypeError("Saved clients must be a list.");
+
+    const savedNames = new Set(
+      clients
+        .filter((client) =>
+          client &&
+          typeof client.id === "string" &&
+          typeof client.name === "string" &&
+          typeof client.address === "string"
+        )
+        .map((client) => client.name.toLocaleLowerCase())
+    );
+    const newClients = defaultClients
+      .filter((client) => !savedNames.has(client.name.toLocaleLowerCase()))
+      .map((client) => ({
+        ...client,
+        email: "",
+        vat: client.vat || "",
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      }));
+
+    localStorage.setItem(clientsStorageKey, JSON.stringify([...clients, ...newClients]));
+    localStorage.setItem(seededClientsStorageKey, "true");
+  } catch (error) {
+    console.error("Unable to initialize saved clients.", error);
+    setClientStatus("Could not add the starter clients in this browser.", true);
+  }
+}
+
 function setClientStatus(message, isError = false) {
   clientStatus.textContent = message;
   clientStatus.classList.toggle("error", isError);
@@ -463,5 +524,6 @@ form.elements.taxRate.value = defaults.taxRate;
 form.elements.accountNumber.value = defaults.accountNumber;
 makeLineItem(defaultLineItem);
 restoreDraft();
+initializeSavedClients();
 renderSavedClients();
 updatePreview();
