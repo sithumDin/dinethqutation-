@@ -2,9 +2,6 @@ const form = document.querySelector("#quotation-form");
 const itemsContainer = document.querySelector("#line-items");
 const previewItems = document.querySelector("#preview-items");
 const saveStatus = document.querySelector("#save-status");
-const storageKey = "quotation-studio-draft-v2";
-const clientsStorageKey = "quotation-studio-clients-v1";
-const seededClientsStorageKey = "quotation-studio-seeded-clients-v1";
 const savedClientSelect = document.querySelector("#saved-client-select");
 const clientStatus = document.querySelector("#client-status");
 const removeClientButton = document.querySelector("#remove-client-button");
@@ -15,12 +12,32 @@ const billToRecipientAddress = document.querySelector("#bill-to-recipient-addres
 const otherRecipientOption = document.querySelector("#other-recipient");
 const otherRecipientEmail = document.querySelector("#other-recipient-email");
 
+const companyProfiles = {
+  "rm-punchimenike": {
+    name: "R M Punchimenike",
+    email: "hokuseimahesh@gmail.com",
+    address: "No: 103, Negombo Road, Pannala",
+    phone: "+94 773 693 668",
+    registration: "PV 9293",
+    vat: "",
+    bankName: "Bank Of Ceylon",
+    accountNumber: "3003228",
+    bankBranch: "Pannala",
+  },
+};
+const companyId = new URLSearchParams(window.location.search).get("company");
+const companyProfile = Object.hasOwn(companyProfiles, companyId) ? companyProfiles[companyId] : null;
+const storageNamespace = companyProfile ? `-${companyId}` : "";
+const storageKey = `quotation-studio-draft-v2${storageNamespace}`;
+const clientsStorageKey = `quotation-studio-clients-v1${storageNamespace}`;
+const seededClientsStorageKey = `quotation-studio-seeded-clients-v1${storageNamespace}`;
+
 const defaults = {
   currency: "LKR",
   taxRate: "18",
   number: "26JUN_BENJ_026",
   documentTitle: "TAX INVOICE",
-  accountNumber: "3003725",
+  accountNumber: companyProfile?.accountNumber || "3003725",
 };
 
 const defaultClients = [
@@ -179,11 +196,13 @@ function updatePreview() {
   for (const [name, value] of data.entries()) {
     if (name !== "taxRate" && name !== "amountWords") setPreviewValue(name, String(value).trim());
   }
+  document.querySelector(".business-vat").hidden = !form.elements.businessVat.value.trim();
 
   const documentTitle = String(data.get("documentTitle") || defaults.documentTitle);
-  document.querySelector("#editor-heading").textContent =
-    documentTitle === "QUOTATION" ? "New quotation" : "New tax invoice";
-  document.title = `${documentTitle === "QUOTATION" ? "Quotation" : "Tax Invoice"} | Hokusei Invoice Studio`;
+  document.querySelector("#editor-heading").textContent = companyProfile
+    ? `${companyProfile.name} invoice builder`
+    : documentTitle === "QUOTATION" ? "New quotation" : "New tax invoice";
+  document.title = `${documentTitle === "QUOTATION" ? "Quotation" : "Tax Invoice"} | ${companyProfile?.name || "Hokusei"} Invoice Studio`;
   setPreviewValue("date", dateForPreview(String(data.get("date") || "")));
 
   const rows = [...itemsContainer.querySelectorAll(".line-row")];
@@ -492,6 +511,7 @@ function startOver() {
   form.elements.currency.value = defaults.currency;
   form.elements.taxRate.value = defaults.taxRate;
   form.elements.accountNumber.value = defaults.accountNumber;
+  applyCompanyProfile();
   const today = new Date();
   form.elements.date.value = "2026-12-06";
   itemsContainer.replaceChildren();
@@ -501,6 +521,31 @@ function startOver() {
 
 function initializeDates() {
   form.elements.date.value = "2026-12-06";
+}
+
+function applyCompanyProfile() {
+  if (!companyProfile) return;
+
+  document.body.dataset.company = companyId;
+  document.title = `${companyProfile.name} Invoice Studio`;
+  document.querySelector("#editor-heading").textContent = `${companyProfile.name} invoice builder`;
+  document.querySelector("#brand-name").textContent = companyProfile.name;
+  document.querySelector(".brand-mark").hidden = true;
+  const invoiceLogo = document.querySelector(".invoice-logo-frame img");
+  invoiceLogo.hidden = true;
+  const invoiceWordmark = document.querySelector("#invoice-wordmark");
+  invoiceWordmark.textContent = companyProfile.name;
+  invoiceWordmark.hidden = false;
+
+  form.elements.businessName.value = companyProfile.name;
+  form.elements.businessEmail.value = companyProfile.email;
+  form.elements.businessAddress.value = companyProfile.address;
+  form.elements.businessPhone.value = companyProfile.phone;
+  form.elements.businessRegistration.value = companyProfile.registration;
+  form.elements.businessVat.value = companyProfile.vat;
+  form.elements.bankName.value = companyProfile.bankName;
+  form.elements.accountNumber.value = companyProfile.accountNumber;
+  form.elements.bankBranch.value = companyProfile.bankBranch;
 }
 
 const defaultLineItem = {
@@ -552,6 +597,7 @@ form.elements.documentTitle.value = defaults.documentTitle;
 form.elements.currency.value = defaults.currency;
 form.elements.taxRate.value = defaults.taxRate;
 form.elements.accountNumber.value = defaults.accountNumber;
+applyCompanyProfile();
 makeLineItem(defaultLineItem);
 restoreDraft();
 initializeSavedClients();

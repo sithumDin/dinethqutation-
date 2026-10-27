@@ -52,6 +52,7 @@ button { cursor: pointer; }
   height: 30px;
   object-fit: contain;
 }
+.brand-mark[hidden], .invoice-logo-frame img[hidden], .invoice-wordmark[hidden] { display: none; }
 
 .brand-light { color: #8a938e; font-weight: 500; }
 .topbar-actions { display: flex; align-items: center; gap: 12px; }
@@ -253,6 +254,16 @@ h1 { margin-bottom: 7px; font: 700 25px "Manrope", sans-serif; letter-spacing: -
   background: #fff;
 }
 .invoice-logo-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.invoice-wordmark {
+  display: flex;
+  align-items: center;
+  color: #fff;
+  font: 800 2.45cqw "Manrope", sans-serif;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+body[data-company="rm-punchimenike"] .brand { gap: 0; }
+body[data-company="rm-punchimenike"] .invoice-logo-frame { background: transparent; }
 .invoice-company-details, .invoice-contact { display: flex; min-width: 0; flex-direction: column; gap: .45cqw; padding-top: .45cqw; font-size: 1.55cqw; line-height: 1.25; overflow-wrap: anywhere; }
 .invoice-company-details strong { font-size: 1.85cqw; }
 .invoice-company-details b { font-size: 1.8cqw; }

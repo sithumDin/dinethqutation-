@@ -11,7 +11,7 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="Quotation Studio home">
         <img class="brand-mark" src="assets/hokusei-logo.png" alt="Hokusei International" />
-        <span>Invoice<span class="brand-light">Studio</span></span>
+        <span id="brand-name">Invoice<span class="brand-light">Studio</span></span>
       </a>
       <div class="topbar-actions">
         <span class="save-status" id="save-status" aria-live="polite">All changes saved</span>
@@ -257,6 +257,7 @@
             <div class="invoice-company-row">
               <div class="invoice-logo-frame">
                 <img src="assets/hokusei-logo.png" alt="Hokusei International" />
+                <span class="invoice-wordmark" id="invoice-wordmark" hidden></span>
               </div>
               <div class="invoice-company-details">
                 <strong data-preview="businessName">Hokusei International Pvt Ltd</strong>
@@ -297,7 +298,7 @@
                 <div data-preview="businessName">Hokusei International Pvt Ltd</div>
                 <div data-preview="businessPhone">+94 773 693 668</div>
                 <div class="preserve-lines" data-preview="businessAddress">No: 103, Negombo Road, Pannala</div>
-                <strong class="party-vat">VAT NO: <span data-preview="businessVat">114330400-7000</span></strong>
+                <strong class="party-vat business-vat">VAT NO: <span data-preview="businessVat">114330400-7000</span></strong>
               </div>
             </section>
 
