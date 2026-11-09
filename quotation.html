@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>Invoice Builder | Quotation Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Invoice Studio home">
+        <img class="brand-mark" src="assets/hokusei-logo.png" alt="Hokusei International" />
+        <span id="brand-name">Invoice<span class="brand-light">Studio</span></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="save-status" id="save-status" aria-live="polite">All changes saved</span>
+        <button class="button button-quiet" id="clear-button" type="button">Start over</button>
+        <button class="button button-quiet" id="save-button" type="button">Save</button>
+        <button class="button button-quiet" id="email-button" type="button">Send mail</button>
+        <button class="button button-primary" id="print-button" type="button">
+          <span aria-hidden="true">↗</span> Save as PDF
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="editor" aria-labelledby="editor-heading">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">DOCUMENT WORKSPACE</p>
+            <h1 id="editor-heading">New tax invoice</h1>
+            <p class="heading-copy">Edit the invoice details on the left and preview your finished document here.</p>
+          </div>
+          <span class="draft-pill"><span></span> Draft</span>
+        </div>
+
+        <form id="quotation-form" autocomplete="on">
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">01</span>
+              <div>
+                <h2>Invoice details</h2>
+                <p>Enter the invoice number, purchase order and issue date.</p>
+              </div>
+            </div>
+            <div class="field-grid field-grid-three">
+              <label class="field">
+                <span>Invoice number</span>
+                <input name="number" value="26JUN_BENJ_026" />
+              </label>
+              <label class="field">
+                <span>Document title</span>
+                <select name="documentTitle">
+                  <option value="TAX INVOICE" selected>TAX INVOICE</option>
+                  <option value="QUOTATION">QUOTATION</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>PO number</span>
+                <input name="poNumber" value="N/A" />
+              </label>
+              <label class="field">
+                <span>Invoice date</span>
+                <input name="date" type="date" />
+              </label>
+              <label class="field">
+                <span>Vendor code</span>
+                <input name="vendorCode" />
+              </label>
+              <label class="field">
+                <span>Currency</span>
+                <select name="currency">
+                  <option value="LKR">LKR — Sri Lankan Rupee</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                  <option value="JPY">JPY — Japanese Yen</option>
+                  <option value="AUD">AUD — Australian Dollar</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">02</span>
+              <div>
+                <h2>Your business</h2>
+                <p>Company, tax and contact details are prefilled and can be edited.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span>Company name</span>
+                <input name="businessName" value="Hokusei International Pvt Ltd" />
+              </label>
+              <label class="field">
+                <span>Company email</span>
+                <input name="businessEmail" type="email" value="hokuseimahesh@gmail.com" />
+              </label>
+              <label class="field field-full">
+                <span>Company address</span>
+                <textarea name="businessAddress" rows="2">No: 103, Negombo Road, Pannala</textarea>
+              </label>
+              <label class="field">
+                <span>Phone number</span>
+                <input name="businessPhone" value="+94 773 693 668" />
+              </label>
+              <label class="field">
+                <span>Registration number</span>
+                <input name="businessRegistration" value="PV 9293" />
+              </label>
+              <label class="field">
+                <span>Company VAT number</span>
+                <input name="businessVat" value="114330400-7000" />
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">03</span>
+              <div>
+                <h2>Bill to</h2>
+                <p>Customer details printed on the left side of the invoice.</p>
+              </div>
+            </div>
+            <div class="saved-client-toolbar">
+              <label class="field">
+                <span>Use a saved client</span>
+                <select id="saved-client-select" aria-label="Select a saved client">
+                  <option value="">Select a saved client…</option>
+                </select>
+              </label>
+              <button class="client-action" id="save-client-button" type="button">Save current client</button>
+              <button class="client-action client-remove" id="remove-client-button" type="button" disabled aria-label="Remove selected saved client">Remove</button>
+            </div>
+            <p class="client-status" id="client-status" role="status" aria-live="polite"></p>
+            <div class="field-grid">
+              <label class="field">
+                <span>Customer / company name</span>
+                <input name="clientName" value="Benji Ltd" />
+              </label>
+              <label class="field">
+                <span>Customer phone</span>
+                <input name="clientPhone" value="+94 324 868 000" />
+              </label>
+              <label class="field field-full">
+                <span>Customer address</span>
+                <textarea name="clientAddress" rows="2">Wellarawa Estate, Bingiriya, Aluthgama</textarea>
+              </label>
+              <label class="field">
+                <span>Customer VAT number</span>
+                <input name="clientVat" value="134013087-7000" />
+              </label>
+              <label class="field">
+                <span>Customer email <em>Optional</em></span>
+                <input name="clientEmail" type="email" />
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section items-section">
+            <div class="section-heading">
+              <span class="section-number">04</span>
+              <div>
+                <h2>Invoice items</h2>
+                <p>Add a reference, description, quantity and unit price for each item.</p>
+              </div>
+            </div>
+            <div class="items-editor">
+              <div class="item-header">
+                <span>REF</span>
+                <span>DESCRIPTION</span>
+                <span>QTY</span>
+                <span>UNIT PRICE</span>
+                <span>UNIT</span>
+                <span>AMOUNT</span>
+                <span></span>
+              </div>
+              <div id="line-items"></div>
+            </div>
+            <button class="add-item-button" id="add-item-button" type="button">
+              <span aria-hidden="true">＋</span> Add an item
+            </button>
+            <div class="totals-editor">
+              <label class="field tax-field">
+                <span>VAT rate (%)</span>
+                <input name="taxRate" type="number" min="0" max="100" step="0.01" value="18" />
+              </label>
+              <div class="totals-note">Tax is calculated on the subtotal.</div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-heading">
+              <span class="section-number">05</span>
+              <div>
+                <h2>Payment information</h2>
+                <p>These details are printed below the invoice totals.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span>Mode of payment</span>
+                <input name="paymentMethod" value="Bank Transfer" />
+              </label>
+              <label class="field">
+                <span>Bank name</span>
+                <input name="bankName" value="Bank Of Ceylon" />
+              </label>
+              <label class="field">
+                <span>Bank account number</span>
+                <input name="accountNumber" value="3003725" />
+              </label>
+              <label class="field">
+                <span>Bank branch</span>
+                <input name="bankBranch" value="Pannala" />
+              </label>
+              <label class="field field-full">
+                <span>Invoice note <em>Optional</em></span>
+                <textarea name="notes" rows="3"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section last-section">
+            <div class="section-heading">
+              <span class="section-number">06</span>
+              <div>
+                <h2>Tax and total</h2>
+                <p>VAT and the amount in words are calculated automatically.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field field-full">
+                <span>Amount in words</span>
+                <input name="amountWords" readonly />
+              </label>
+            </div>
+          </section>
+        </form>
+        <p class="privacy-note"><span aria-hidden="true">⌑</span> Your invoice and saved clients stay in this browser only.</p>
+      </section>
+
+      <aside class="preview-panel" aria-label="Live quotation preview">
+        <div class="preview-toolbar">
+          <div>
+            <span class="preview-label">LIVE PREVIEW</span>
+            <span class="preview-page">A4 · 1 page</span>
+          </div>
+          <button class="preview-print" type="button" id="preview-print-button" aria-label="Print quotation">↗</button>
+        </div>
+        <article class="paper" id="quotation-preview">
+          <header class="invoice-banner">
+            <div class="invoice-company-row">
+              <div class="invoice-logo-frame">
+                <img src="assets/hokusei-logo.png" alt="Hokusei International" />
+                <span class="invoice-wordmark" id="invoice-wordmark" hidden></span>
+              </div>
+              <div class="invoice-company-details">
+                <strong data-preview="businessName">Hokusei International Pvt Ltd</strong>
+                <span data-preview="businessAddress">No: 103, Negombo Road, Pannala</span>
+                <b>Reg. No: <span data-preview="businessRegistration">PV 9293</span></b>
+              </div>
+              <div class="invoice-contact">
+                <span data-preview="businessPhone">+94 773 693 668</span>
+                <span data-preview="businessEmail">hokuseimahesh@gmail.com</span>
+              </div>
+            </div>
+            <div class="invoice-title-row">
+              <h2 data-preview="documentTitle">TAX INVOICE</h2>
+              <div class="invoice-references">
+                  <div>PO NO: <strong data-preview="poNumber">N/A</strong></div>
+                <div>INV NO: <strong data-preview="number">26JUN_BENJ_026</strong></div>
+              </div>
+            </div>
+          </header>
+
+          <div class="invoice-content">
+            <div class="invoice-date-row">
+              <div>Vendor Code: <strong data-preview="vendorCode"></strong></div>
+              <div>Date: <strong data-preview="date">06/12/2026</strong></div>
+            </div>
+
+            <section class="invoice-parties">
+              <div class="party-block">
+                <h3>Bill To:</h3>
+                <div data-preview="clientName">Benji Ltd</div>
+                <div data-preview="clientPhone">+94 324 868 000</div>
+                <div data-preview="clientEmail"></div>
+                <div class="preserve-lines" data-preview="clientAddress">Wellarawa Estate, Bingiriya, Aluthgama</div>
+                <strong class="party-vat">VAT NO: <span data-preview="clientVat">134013087-7000</span></strong>
+              </div>
+              <div class="party-block party-from">
+                <h3>From:</h3>
+                <div data-preview="businessName">Hokusei International Pvt Ltd</div>
+                <div data-preview="businessPhone">+94 773 693 668</div>
+                <div class="preserve-lines" data-preview="businessAddress">No: 103, Negombo Road, Pannala</div>
+                <strong class="party-vat business-vat">VAT NO: <span data-preview="businessVat">114330400-7000</span></strong>
+              </div>
+            </section>
+
+            <table class="invoice-items">
+              <thead>
+                <tr>
+                  <th>Ref</th>
+                  <th>Description</th>
+                  <th>Qty</th>
+                  <th>Unit Price</th>
+                  <th>Amount Exc. VAT</th>
+                </tr>
+              </thead>
+              <tbody id="preview-items"></tbody>
+            </table>
+
+            <section class="invoice-lower">
+              <div class="invoice-notes-payment">
+                <div class="invoice-note-block">
+                  <strong>Note:</strong>
+                  <p class="preserve-lines" data-preview="notes"></p>
+                  <span></span><span></span>
+                </div>
+                <div class="payment-method">
+                  <strong>Mode of Payment:</strong>
+                  <span data-preview="paymentMethod">Bank Transfer</span>
+                </div>
+                <div class="payment-info-title">Payment Information:</div>
+                <div class="bank-information">
+                  <strong data-preview="businessName">Hokusei International Pvt Ltd</strong>
+                  <div><b>Bank:</b><span data-preview="bankName">Bank Of Ceylon</span></div>
+                  <div><b>Acc No:</b><span data-preview="accountNumber">3003725</span></div>
+                  <div><b>Branch:</b><span data-preview="bankBranch">Pannala</span></div>
+                </div>
+              </div>
+              <div class="invoice-totals">
+                <div class="totals-box">
+                  <div><span>Sub Total:</span><strong data-preview="subtotal">60,000 LKR</strong></div>
+                  <div><span>Vat Amount @ <span data-preview="tax-label">18%</span>:</span><strong data-preview="tax">10,800 LKR</strong></div>
+                  <div class="total-including-vat"><span>Total Inc. VAT:</span><strong data-preview="total">70,800 LKR</strong></div>
+                </div>
+                <div class="invoice-total-strip">TOTAL: <strong data-preview="total">70,800 LKR</strong></div>
+                <div class="amount-in-words" data-preview="amountWords">Seventy thousand eight hundred</div>
+                <div class="signature-area"></div>
+              </div>
+            </section>
+
+            <footer class="invoice-footer">Thank You!</footer>
+          </div>
+        </article>
+        <p class="preview-hint">Your quotation is formatted for A4 printing.</p>
+      </aside>
+    </main>
+    <dialog class="recipient-dialog" id="email-recipient-dialog" aria-labelledby="email-recipient-title" aria-describedby="email-recipient-copy">
+      <form id="email-recipient-form">
+        <h2 id="email-recipient-title">Choose an email recipient</h2>
+        <p class="recipient-dialog-copy" id="email-recipient-copy">Where would you like to send this invoice?</p>
+        <label class="recipient-option">
+          <input id="bill-to-recipient" type="radio" name="emailRecipient" value="bill-to" />
+          <span>
+            <strong>Bill To email</strong>
+            <span id="bill-to-recipient-address"></span>
+          </span>
+        </label>
+        <label class="recipient-option">
+          <input id="other-recipient" type="radio" name="emailRecipient" value="other" />
+          <span>
+            <strong>Another email address</strong>
+            <input
+              class="recipient-email"
+              id="other-recipient-email"
+              type="email"
+              autocomplete="email"
+              placeholder="name@example.com"
+              aria-label="Other recipient email address"
+            />
+          </span>
+        </label>
+        <div class="recipient-dialog-actions">
+          <button class="button button-quiet" type="button" id="cancel-email-button">Cancel</button>
+          <button class="button button-primary" type="submit">Continue to Gmail</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

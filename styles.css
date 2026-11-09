@@ -26,6 +26,42 @@ body {
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 
+.landing-topbar { padding-inline: max(5.2%, calc((100% - 1120px) / 2)); }
+.landing-topbar .brand-mark { width: 52px; height: 42px; }
+.landing-topbar-label { color: var(--muted); font-size: 12px; }
+.business-picker { width: min(940px, calc(100% - 48px)); margin: 0 auto; padding: 82px 0 56px; }
+.business-picker-heading { margin-bottom: 30px; text-align: center; }
+.business-picker-heading .eyebrow { margin: 0 0 10px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+.business-picker-heading h1 { margin: 0; font: 700 34px "Manrope", sans-serif; letter-spacing: -1px; }
+.business-picker-heading > p:last-child { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+.business-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.business-card {
+  position: relative;
+  display: flex;
+  min-height: 232px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 23px;
+  border: 1px solid #e5e9e3;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.business-card:hover { transform: translateY(-3px); border-color: #b7cdbb; box-shadow: 0 12px 30px #28342b10; }
+.business-card:focus-visible { outline: 3px solid #8eb69a; outline-offset: 3px; }
+.business-logo { display: grid; width: 100%; height: 115px; place-items: center; margin-bottom: 20px; }
+.business-logo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.business-logo-hokusei img { width: 180px; }
+.business-logo-punchimenike img { width: 196px; }
+.business-logo-rice img { width: 120px; }
+.business-card-copy { display: flex; flex-direction: column; gap: 5px; padding-right: 20px; }
+.business-card-copy strong { font: 700 15px "Manrope", sans-serif; }
+.business-card-copy > span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.business-card-arrow { position: absolute; right: 20px; bottom: 23px; color: var(--green); font-size: 19px; }
+.business-picker-footer { margin: 24px 0 0; color: #8a948e; font-size: 11px; text-align: center; }
+
 .topbar {
   height: 72px;
   display: flex;
@@ -181,8 +217,8 @@ h1 { margin-bottom: 7px; font: 700 25px "Manrope", sans-serif; letter-spacing: -
 .item-header span:nth-child(3), .item-header span:nth-child(4), .item-header span:nth-child(5), .item-header span:nth-child(6) { text-align: right; }
 .line-row { padding: 8px 11px; border-bottom: 1px solid #edf0ec; }
 .line-row:last-child { border-bottom: 0; }
-.line-row input, .line-row textarea { width: 100%; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid #e8ebe7; border-radius: 4px; outline: 0; color: #38453e; background: #fff; font-size: 9px; }
-.line-row input:focus, .line-row textarea:focus { border-color: #78a28c; }
+.line-row input, .line-row textarea, .line-row select { width: 100%; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid #e8ebe7; border-radius: 4px; outline: 0; color: #38453e; background: #fff; font-size: 9px; }
+.line-row input:focus, .line-row textarea:focus, .line-row select:focus { border-color: #78a28c; }
 .line-row textarea { padding-top: 7px; resize: vertical; line-height: 1.3; }
 .line-row input[type="number"] { text-align: right; }
 .line-amount { overflow: hidden; color: #3b4840; font-size: 9px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
@@ -265,6 +301,36 @@ h1 { margin-bottom: 7px; font: 700 25px "Manrope", sans-serif; letter-spacing: -
 body[data-company="rm-punchimenike"] .brand { gap: 0; }
 body[data-company="rm-punchimenike"] .brand-mark { width: 176px; height: auto; }
 body[data-company="rm-punchimenike"] .invoice-logo-frame { background: transparent; }
+body[data-company="jayalath-rice-mills"] {
+  --green: #2b7a32;
+  --green-dark: #205f27;
+  --mint: #eaf4e8;
+  --canvas: #f5f7f2;
+}
+body[data-company="jayalath-rice-mills"] .brand { gap: 2px; }
+body[data-company="jayalath-rice-mills"] .brand-mark { width: 48px; height: 48px; }
+body[data-company="jayalath-rice-mills"] .paper {
+  --invoice-blue: #287232;
+  --invoice-green: #2b7634;
+}
+body[data-company="jayalath-rice-mills"] .invoice-logo-frame {
+  width: 15cqw;
+  height: 15cqw;
+  place-items: start center;
+  padding: 0;
+  background: transparent;
+}
+body[data-company="jayalath-rice-mills"] .invoice-title-row h2 { color: #b51f2b; }
+body[data-company="jayalath-rice-mills"] .payment-method,
+body[data-company="jayalath-rice-mills"] .amount-in-words { border-color: #2b7634; }
+body[data-company="jayalath-rice-mills"] .payment-info-title {
+  background: linear-gradient(90deg, #dcebd8, #f1f6ed);
+  color: #205f27;
+}
+body[data-company="jayalath-rice-mills"] .invoice-total-strip {
+  background: #b51f2b;
+  color: #fff;
+}
 .invoice-company-details, .invoice-contact { display: flex; min-width: 0; flex-direction: column; gap: .45cqw; padding-top: .45cqw; font-size: 1.55cqw; line-height: 1.25; overflow-wrap: anywhere; }
 .invoice-company-details strong { font-size: 1.85cqw; }
 .invoice-company-details b { font-size: 1.8cqw; }
@@ -322,6 +388,13 @@ body[data-company="rm-punchimenike"] .invoice-logo-frame { background: transpare
 }
 
 @media (max-width: 980px) {
+  .business-picker { padding-top: 60px; }
+  .business-grid { grid-template-columns: 1fr; }
+  .business-card { min-height: 0; flex-direction: row; align-items: center; gap: 18px; padding: 16px; }
+  .business-logo { flex: 0 0 92px; width: 92px; height: 72px; margin: 0; }
+  .business-logo-rice img { width: 76px; }
+  .business-card-copy { flex: 1; }
+  .business-card-arrow { position: static; margin-left: auto; }
   .workspace { display: flex; flex-direction: column; gap: 36px; }
   .editor { max-width: none; }
   .preview-panel { position: static; width: min(100%, 600px); align-self: center; }
@@ -347,6 +420,13 @@ body[data-company="rm-punchimenike"] .invoice-logo-frame { background: transpare
 }
 
 @media (max-width: 480px) {
+  .landing-topbar { height: 62px; padding-inline: 18px; }
+  .landing-topbar-label { font-size: 10px; }
+  .business-picker { width: calc(100% - 32px); padding-top: 46px; }
+  .business-picker-heading h1 { font-size: 28px; }
+  .business-picker-heading > p:last-child { font-size: 12px; }
+  .business-card-copy strong { font-size: 13px; }
+  .business-card-copy > span { font-size: 10px; }
   .brand { font-size: 14px; }
   .brand-mark { width: 68px; height: 25px; }
   .topbar-actions { gap: 7px; }
@@ -364,7 +444,7 @@ body[data-company="rm-punchimenike"] .invoice-logo-frame { background: transpare
     padding-inline: 10px;
   }
   .item-header { font-size: 8px; letter-spacing: .15px; }
-  .line-row input, .line-row textarea { min-height: 40px; padding-inline: 6px; font-size: 13px; }
+  .line-row input, .line-row textarea, .line-row select { min-height: 40px; padding-inline: 6px; font-size: 13px; }
   .line-amount { font-size: 11px; }
   .remove-item { min-width: 32px; min-height: 40px; }
   .totals-editor { flex-wrap: wrap; justify-content: flex-start; }

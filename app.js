@@ -13,6 +13,18 @@ const otherRecipientOption = document.querySelector("#other-recipient");
 const otherRecipientEmail = document.querySelector("#other-recipient-email");
 
 const companyProfiles = {
+  hokusei: {
+    name: "Hokusei International Pvt Ltd",
+    logo: "assets/hokusei-logo.png",
+    email: "hokuseimahesh@gmail.com",
+    address: "No: 103, Negombo Road, Pannala",
+    phone: "+94 773 693 668",
+    registration: "PV 9293",
+    vat: "114330400-7000",
+    bankName: "Bank Of Ceylon",
+    accountNumber: "3003725",
+    bankBranch: "Pannala",
+  },
   "rm-punchimenike": {
     name: "R M Punchimenike",
     logo: "assets/rm-punchimenike-logo.png",
@@ -25,10 +37,32 @@ const companyProfiles = {
     accountNumber: "3003228",
     bankBranch: "Pannala",
   },
+  "jayalath-rice-mills": {
+    name: "Jayalath Rice Mills",
+    logo: "assets/jayalath-rice-mills-logo.png",
+    email: "",
+    address: "Giriulla Road, Pannala",
+    phone: "076 180 0684",
+    registration: "",
+    vat: "",
+    bankName: "",
+    accountNumber: "",
+    bankBranch: "",
+    unit: "Kg",
+    itemCategories: [
+      "Samba",
+      "Keeri Samba",
+      "Nadu",
+      "Red Nadu",
+      "White Nadu",
+      "Red Kekulu",
+      "White Kekulu",
+    ],
+  },
 };
 const companyId = new URLSearchParams(window.location.search).get("company");
 const companyProfile = Object.hasOwn(companyProfiles, companyId) ? companyProfiles[companyId] : null;
-const storageNamespace = companyProfile ? `-${companyId}` : "";
+const storageNamespace = companyProfile && companyId !== "hokusei" ? `-${companyId}` : "";
 const storageKey = `quotation-studio-draft-v2${storageNamespace}`;
 const clientsStorageKey = `quotation-studio-clients-v1${storageNamespace}`;
 const seededClientsStorageKey = `quotation-studio-seeded-clients-v1${storageNamespace}`;
@@ -38,7 +72,7 @@ const defaults = {
   taxRate: "18",
   number: "26JUN_BENJ_026",
   documentTitle: "TAX INVOICE",
-  accountNumber: companyProfile?.accountNumber || "3003725",
+  accountNumber: companyProfile ? companyProfile.accountNumber : "3003725",
 };
 
 const defaultClients = [
@@ -77,9 +111,24 @@ function makeLineItem(item = {}) {
   reference.setAttribute("aria-label", "Item reference");
   reference.value = item.ref ?? "";
 
-  const description = document.createElement("textarea");
-  description.rows = 1;
-  description.placeholder = "Description";
+  const description = companyProfile?.itemCategories
+    ? document.createElement("select")
+    : document.createElement("textarea");
+  if (description instanceof HTMLSelectElement) {
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select rice";
+    description.append(placeholder);
+    companyProfile.itemCategories.forEach((category) => {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      description.append(option);
+    });
+  } else {
+    description.rows = 1;
+    description.placeholder = "Description";
+  }
   description.setAttribute("aria-label", "Item description");
   description.value = item.description ?? "";
 
@@ -100,8 +149,9 @@ function makeLineItem(item = {}) {
 
   const unit = document.createElement("input");
   unit.type = "text";
-  unit.placeholder = "Day";
-  unit.value = item.unit ?? "";
+  unit.placeholder = companyProfile?.unit || "Day";
+  unit.value = item.unit || companyProfile?.unit || "";
+  unit.readOnly = Boolean(companyProfile?.unit);
   unit.setAttribute("aria-label", "Price unit");
 
   const amount = document.createElement("span");
@@ -119,7 +169,7 @@ function makeLineItem(item = {}) {
       description.value = "";
       quantity.value = "1";
       price.value = "";
-      unit.value = "";
+      unit.value = companyProfile?.unit || "";
     } else {
       row.remove();
     }
@@ -207,10 +257,18 @@ function updatePreview() {
   setPreviewValue("date", dateForPreview(String(data.get("date") || "")));
 
   const rows = [...itemsContainer.querySelectorAll(".line-row")];
+  document.querySelector(".invoice-company-details > b").hidden = !form.elements.businessRegistration.value.trim();
+  const hasBankInformation = [
+    form.elements.bankName.value,
+    form.elements.accountNumber.value,
+    form.elements.bankBranch.value,
+  ].some((value) => value.trim());
+  document.querySelector(".payment-info-title").hidden = !hasBankInformation;
+  document.querySelector(".bank-information").hidden = !hasBankInformation;
   previewItems.replaceChildren();
   let subtotal = 0;
   rows.forEach((row) => {
-    const [referenceInput, descriptionInput, quantityInput, priceInput, unitInput] = row.querySelectorAll("input, textarea");
+    const [referenceInput, descriptionInput, quantityInput, priceInput, unitInput] = row.querySelectorAll("input, textarea, select");
     const quantity = Math.max(0, Number(quantityInput.value) || 0);
     const price = Math.max(0, Number(priceInput.value) || 0);
     const amount = quantity * price;
@@ -262,7 +320,7 @@ function saveDraft() {
   const draft = {
     fields: Object.fromEntries(new FormData(form).entries()),
     items: [...itemsContainer.querySelectorAll(".line-row")].map((row) => {
-      const [ref, description, quantity, price, unit] = row.querySelectorAll("input, textarea");
+      const [ref, description, quantity, price, unit] = row.querySelectorAll("input, textarea, select");
       return {
         ref: ref.value,
         description: description.value,
@@ -532,17 +590,18 @@ function applyCompanyProfile() {
   document.querySelector("#editor-heading").textContent = `${companyProfile.name} invoice builder`;
   const brandName = document.querySelector("#brand-name");
   brandName.textContent = companyProfile.name;
-  brandName.hidden = true;
+  brandName.hidden = Boolean(companyProfile.logo);
   const brandMark = document.querySelector(".brand-mark");
-  brandMark.src = companyProfile.logo;
+  if (companyProfile.logo) brandMark.src = companyProfile.logo;
   brandMark.alt = companyProfile.name;
-  brandMark.hidden = false;
+  brandMark.hidden = !companyProfile.logo;
   const invoiceLogo = document.querySelector(".invoice-logo-frame img");
-  invoiceLogo.src = companyProfile.logo;
+  if (companyProfile.logo) invoiceLogo.src = companyProfile.logo;
   invoiceLogo.alt = companyProfile.name;
-  invoiceLogo.hidden = false;
+  invoiceLogo.hidden = !companyProfile.logo;
   const invoiceWordmark = document.querySelector("#invoice-wordmark");
-  invoiceWordmark.hidden = true;
+  invoiceWordmark.textContent = companyProfile.name;
+  invoiceWordmark.hidden = Boolean(companyProfile.logo);
 
   form.elements.businessName.value = companyProfile.name;
   form.elements.businessEmail.value = companyProfile.email;
@@ -553,15 +612,39 @@ function applyCompanyProfile() {
   form.elements.bankName.value = companyProfile.bankName;
   form.elements.accountNumber.value = companyProfile.accountNumber;
   form.elements.bankBranch.value = companyProfile.bankBranch;
+
+  if (companyProfile.itemCategories) {
+    const itemsSection = document.querySelector(".items-section");
+    itemsSection.querySelector("h2").textContent = "Rice products";
+    itemsSection.querySelector(".section-heading p").textContent =
+      "Choose a rice type, enter the quantity in kilograms and set the price per kilogram.";
+    const itemHeaders = itemsSection.querySelectorAll(".item-header span");
+    itemHeaders[1].textContent = "RICE TYPE";
+    itemHeaders[2].textContent = "QTY (KG)";
+    itemHeaders[3].textContent = "PRICE / KG";
+    const invoiceHeaders = document.querySelectorAll(".invoice-items th");
+    invoiceHeaders[1].textContent = "Rice Type";
+    invoiceHeaders[2].textContent = "Qty (Kg)";
+    invoiceHeaders[3].textContent = "Price / Kg";
+    document.querySelector("#add-item-button").childNodes[1].textContent = " Add a rice type";
+  }
 }
 
-const defaultLineItem = {
-  ref: "1",
-  description: "10 Ton Crane working charges\nincluding transport charges,\non 06/12/2026. (For 6 Hours)",
-  quantity: "1",
-  price: "60000",
-  unit: "Day",
-};
+const defaultLineItem = companyProfile?.itemCategories
+  ? {
+    ref: "1",
+    description: "",
+    quantity: "1",
+    price: "",
+    unit: companyProfile.unit,
+  }
+  : {
+    ref: "1",
+    description: "10 Ton Crane working charges\nincluding transport charges,\non 06/12/2026. (For 6 Hours)",
+    quantity: "1",
+    price: "60000",
+    unit: "Day",
+  };
 
 document.querySelector("#add-item-button").addEventListener("click", () => {
   makeLineItem();
