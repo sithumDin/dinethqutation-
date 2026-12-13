@@ -1,0 +1,17 @@
+{
+  "name": "invoice-studio",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node --env-file=.env server/index.js",
+    "db:local": "sh scripts/local-db.sh",
+    "test": "node --env-file=.env --test test/api.test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.26.6"
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billers | Invoice Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <header class="topbar app-header">
+      <a class="brand" href="index.html" aria-label="Invoice Studio home">Invoice<span class="brand-light">Studio</span></a>
+      <nav class="app-nav" aria-label="Main">
+        <a class="nav-link" href="index.html">Businesses</a>
+        <a class="nav-link" href="history.html">History</a>
+        <a class="nav-link" href="billers.html" aria-current="page">Billers</a>
+        <form method="post" action="/logout"><button class="nav-link" type="submit">Log out</button></form>
+      </nav>
+    </header>
+    <main class="list-page list-page-narrow">
+      <h1>Biller details</h1>
+      <p class="heading-copy">Changes apply to new documents. Saved documents keep the details they were saved with.</p>
+      <form id="biller-form">
+        <label class="field">
+          <span>Biller</span>
+          <select id="biller-select"></select>
+        </label>
+        <div class="field-grid">
+          <label class="field field-full"><span>Business name</span><input name="name" required maxlength="200" /></label>
+          <label class="field"><span>Email</span><input name="email" type="email" /></label>
+          <label class="field"><span>Phone</span><input name="phone" /></label>
+          <label class="field field-full"><span>Address</span><textarea name="address" rows="2"></textarea></label>
+          <label class="field"><span>Registration number</span><input name="registration" /></label>
+          <label class="field"><span>VAT number</span><input name="vat" /></label>
+          <label class="field"><span>Bank name</span><input name="bankName" /></label>
+          <label class="field"><span>Account number</span><input name="accountNumber" /></label>
+          <label class="field"><span>Bank branch</span><input name="bankBranch" /></label>
+          <label class="field"><span>Fixed unit <em>Optional, e.g. Kg</em></span><input name="unit" maxlength="30" /></label>
+          <label class="field field-full"><span>Product list <em>Optional, one per line</em></span><textarea name="itemCategories" rows="5"></textarea></label>
+          <label class="field field-full"><span>Logo <em>PNG, JPEG or WebP, under 1 MB</em></span><input id="logo-input" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+        </div>
+        <img class="logo-preview" id="logo-preview" alt="Current logo" hidden />
+        <p class="client-status" id="status" role="status"></p>
+        <button class="button button-primary" type="submit">Save biller</button>
+      </form>
+    </main>
+    <script src="common.js"></script>
+    <script src="billers.js"></script>
+  </body>
+</html>

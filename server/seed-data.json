@@ -1,0 +1,182 @@
+{
+  "billers": [
+    {
+      "slug": "hokusei",
+      "unit": "",
+      "itemCategories": [],
+      "name": "Hokusei International Pvt Ltd",
+      "logo": "assets/hokusei-logo.png",
+      "email": "hokuseimahesh@gmail.com",
+      "address": "No: 103, Negombo Road, Pannala",
+      "phone": "+94 773 693 668",
+      "registration": "PV 9293",
+      "vat": "114330400-7000",
+      "bankName": "Bank Of Ceylon",
+      "accountNumber": "3003725",
+      "bankBranch": "Pannala"
+    },
+    {
+      "slug": "rm-punchimenike",
+      "unit": "",
+      "itemCategories": [],
+      "name": "R M Punchimenike",
+      "logo": "assets/rm-punchimenike-logo.png",
+      "email": "hokuseimahesh@gmail.com",
+      "address": "No: 103, Negombo Road, Pannala",
+      "phone": "+94 773 693 668",
+      "registration": "PV 9293",
+      "vat": "",
+      "bankName": "Bank Of Ceylon",
+      "accountNumber": "3003228",
+      "bankBranch": "Pannala"
+    },
+    {
+      "slug": "jayalath-rice-mills",
+      "unit": "Kg",
+      "itemCategories": [
+        "Samba",
+        "Keeri Samba",
+        "Nadu",
+        "Red Nadu",
+        "White Nadu",
+        "Red Kekulu",
+        "White Kekulu"
+      ],
+      "name": "Jayalath Rice Mills",
+      "logo": "assets/jayalath-rice-mills-logo.png",
+      "email": "",
+      "address": "Giriulla Road, Pannala",
+      "phone": "076 180 0684",
+      "registration": "",
+      "vat": "",
+      "bankName": "",
+      "accountNumber": "",
+      "bankBranch": ""
+    }
+  ],
+  "clients": [
+    {
+      "name": "Best Pacific Textiles Lanka",
+      "phone": "+94 312 030 400",
+      "address": "Makandura, Gonawila"
+    },
+    {
+      "name": "Nestle Lanka Ltd",
+      "phone": "+94 117 794 500",
+      "address": "TB Jayah Mawatha, 440, Colombo 10"
+    },
+    {
+      "name": "Botanicoir Lanka Pvt Ltd",
+      "phone": "+94 312 258 449",
+      "address": "Jankurawela, Yogiyana, Dankotuwa",
+      "vat": "114446556"
+    },
+    {
+      "name": "MAS Intimates - Casualline",
+      "phone": "+94 374 699 957",
+      "address": "Export Processing Zone, Kandy Road, Mawathagama"
+    },
+    {
+      "name": "Browns Group Industrial Park Ltd",
+      "phone": "+94 112 663 000",
+      "address": "Rahula Mawatha, Minuwangoda Road, Andiambalama",
+      "vat": "204000522"
+    },
+    {
+      "name": "Recogen (Pvt) Limited",
+      "phone": "+94 112 627 000",
+      "address": "400, Deans Road, Colombo 10",
+      "vat": "134007249"
+    },
+    {
+      "name": "Global Rubber Industries Pvt Ltd",
+      "phone": "+94 112 598 831",
+      "address": "No 28, Joseph's Lane, Colombo 04"
+    },
+    {
+      "name": "Jaindi Exports Pvt Ltd",
+      "phone": "+94 312 265 607",
+      "address": "No. 47, Industrial Estate, Dankotuwa"
+    },
+    {
+      "name": "Kandetiya Agro Products Pvt Ltd",
+      "phone": "+94 312 297 338",
+      "address": "Industrial Park, Makandura, Gonawila",
+      "vat": "101049159"
+    },
+    {
+      "name": "Jaysons Warehousing Pvt Ltd",
+      "phone": "+94 777 422 922",
+      "address": "Badalgam Estate, Badalgama"
+    },
+    {
+      "name": "Jacobi Carbons Lanka (Pvt) Ltd",
+      "phone": "+94 112 577 255",
+      "address": "1A, 2nd Floor, Unity Place, Inner Flower Road, Colombo 03",
+      "vat": "114423998-7000"
+    },
+    {
+      "name": "MAS Fabrics PVT Limited - Matrix",
+      "phone": "+94 354 769 700",
+      "address": "MAS Fabric Park, Kurunegala Rd, Thulhiriya",
+      "vat": "174877734-7000"
+    },
+    {
+      "name": "Lankem Ceylon PLC",
+      "phone": "+943 756 470 002",
+      "address": "Industrial Zone West, Makadura, Gonavila"
+    },
+    {
+      "name": "Keells Food Products PLC",
+      "phone": "+94 374 933 250",
+      "address": "Kandetiya Road, Makandura"
+    },
+    {
+      "name": "TRISCHEL FABRIC (PVT) LTD",
+      "phone": "+94 114 768 720",
+      "address": "MAS Fabric Park, Kurunegala Road, Thulhiriya"
+    },
+    {
+      "name": "Metshu Exports (Pvt) Ltd",
+      "phone": "+94 312 298 633",
+      "address": "Daraluwa, Daraluwa"
+    },
+    {
+      "name": "NDC Exports Pvt Ltd",
+      "phone": "+94 372 285 774",
+      "address": "Nadalagamuwa, Wadumunnegedara"
+    },
+    {
+      "name": "Nestle Lanka Ltd (Makandura Branch)",
+      "phone": "+94 117 794 500",
+      "address": "Makandura, Gonawila"
+    },
+    {
+      "name": "OMAGA LINE LTD",
+      "phone": "+94 112 565 951",
+      "address": "Irabadagama, Sandalankawa"
+    },
+    {
+      "name": "Unichela Pvt Ltd - Thurulie Division",
+      "phone": "+94 354 768 601",
+      "address": "MAS Fabric Park, Kurunegala Rd, Thulhiriya",
+      "vat": "114028720-7000"
+    },
+    {
+      "name": "MAS Intimates - Slimtex Division",
+      "phone": "+94 374 942 222",
+      "address": "No: 134, Lionel Jayathilake Mawatha, Kuliyapitiya"
+    },
+    {
+      "name": "Silvermill Group of Companies (Pvt) Ltd",
+      "phone": "+94 337 389 377",
+      "address": "Loluwagoda Mills, Loluwagoda"
+    },
+    {
+      "name": "Wanasinghe Holdings Pvt Ltd",
+      "phone": "+94 372 245 325",
+      "address": "Bowaththa-Siripella Road, Yakvila",
+      "vat": "101225933"
+    }
+  ]
+}

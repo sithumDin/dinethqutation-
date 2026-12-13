@@ -12,94 +12,39 @@ const billToRecipientAddress = document.querySelector("#bill-to-recipient-addres
 const otherRecipientOption = document.querySelector("#other-recipient");
 const otherRecipientEmail = document.querySelector("#other-recipient-email");
 
-const companyProfiles = {
-  hokusei: {
-    name: "Hokusei International Pvt Ltd",
-    logo: "assets/hokusei-logo.png",
-    email: "hokuseimahesh@gmail.com",
-    address: "No: 103, Negombo Road, Pannala",
-    phone: "+94 773 693 668",
-    registration: "PV 9293",
-    vat: "114330400-7000",
-    bankName: "Bank Of Ceylon",
-    accountNumber: "3003725",
-    bankBranch: "Pannala",
-  },
-  "rm-punchimenike": {
-    name: "R M Punchimenike",
-    logo: "assets/rm-punchimenike-logo.png",
-    email: "hokuseimahesh@gmail.com",
-    address: "No: 103, Negombo Road, Pannala",
-    phone: "+94 773 693 668",
-    registration: "PV 9293",
-    vat: "",
-    bankName: "Bank Of Ceylon",
-    accountNumber: "3003228",
-    bankBranch: "Pannala",
-  },
-  "jayalath-rice-mills": {
-    name: "Jayalath Rice Mills",
-    logo: "assets/jayalath-rice-mills-logo.png",
-    email: "",
-    address: "Giriulla Road, Pannala",
-    phone: "076 180 0684",
-    registration: "",
-    vat: "",
-    bankName: "",
-    accountNumber: "",
-    bankBranch: "",
-    unit: "Kg",
-    itemCategories: [
-      "Samba",
-      "Keeri Samba",
-      "Nadu",
-      "Red Nadu",
-      "White Nadu",
-      "Red Kekulu",
-      "White Kekulu",
-    ],
-  },
-};
-const companyId = new URLSearchParams(window.location.search).get("company");
-const companyProfile = Object.hasOwn(companyProfiles, companyId) ? companyProfiles[companyId] : null;
-const storageNamespace = companyProfile && companyId !== "hokusei" ? `-${companyId}` : "";
-const storageKey = `quotation-studio-draft-v2${storageNamespace}`;
-const clientsStorageKey = `quotation-studio-clients-v1${storageNamespace}`;
-const seededClientsStorageKey = `quotation-studio-seeded-clients-v1${storageNamespace}`;
+const saveButton = document.querySelector("#save-button");
+const duplicateButton = document.querySelector("#duplicate-button");
+const params = new URLSearchParams(window.location.search);
+const companyId = params.get("company") || "hokusei";
+const billerUrl = `/api/billers/${encodeURIComponent(companyId)}`;
+let companyProfile = null;
+// Set when an already saved document is being edited.
+let documentId = params.get("doc");
+// A saved document opened just to be read or printed.
+const viewing = Boolean(documentId) && params.has("view");
+if (viewing) {
+  document.body.classList.add("view-mode");
+  for (const id of ["clear-button", "duplicate-button", "save-button"]) {
+    document.querySelector(`#${id}`).classList.add("view-hidden");
+  }
+  const editLink = document.querySelector("#edit-link");
+  editLink.href = `quotation.html?company=${encodeURIComponent(companyId)}&doc=${encodeURIComponent(documentId)}`;
+  editLink.hidden = false;
+}
+let savedClients = [];
+let ready = false;
+let dirty = false;
+let draftTimeout;
+let draftPending = false;
+// Draft writes run one after another so a slow one cannot overwrite a newer one.
+let draftQueue = Promise.resolve();
 
 const defaults = {
   currency: "LKR",
   taxRate: "18",
   number: "26JUN_BENJ_026",
   documentTitle: "TAX INVOICE",
-  accountNumber: companyProfile ? companyProfile.accountNumber : "3003725",
 };
-
-const defaultClients = [
-  { name: "Best Pacific Textiles Lanka", phone: "+94 312 030 400", address: "Makandura, Gonawila" },
-  { name: "Nestle Lanka Ltd", phone: "+94 117 794 500", address: "TB Jayah Mawatha, 440, Colombo 10" },
-  { name: "Botanicoir Lanka Pvt Ltd", phone: "+94 312 258 449", address: "Jankurawela, Yogiyana, Dankotuwa", vat: "114446556" },
-  { name: "MAS Intimates - Casualline", phone: "+94 374 699 957", address: "Export Processing Zone, Kandy Road, Mawathagama" },
-  { name: "Browns Group Industrial Park Ltd", phone: "+94 112 663 000", address: "Rahula Mawatha, Minuwangoda Road, Andiambalama", vat: "204000522" },
-  { name: "Recogen (Pvt) Limited", phone: "+94 112 627 000", address: "400, Deans Road, Colombo 10", vat: "134007249" },
-  { name: "Global Rubber Industries Pvt Ltd", phone: "+94 112 598 831", address: "No 28, Joseph's Lane, Colombo 04" },
-  { name: "Jaindi Exports Pvt Ltd", phone: "+94 312 265 607", address: "No. 47, Industrial Estate, Dankotuwa" },
-  { name: "Kandetiya Agro Products Pvt Ltd", phone: "+94 312 297 338", address: "Industrial Park, Makandura, Gonawila", vat: "101049159" },
-  { name: "Jaysons Warehousing Pvt Ltd", phone: "+94 777 422 922", address: "Badalgam Estate, Badalgama" },
-  { name: "Jacobi Carbons Lanka (Pvt) Ltd", phone: "+94 112 577 255", address: "1A, 2nd Floor, Unity Place, Inner Flower Road, Colombo 03", vat: "114423998-7000" },
-  { name: "MAS Fabrics PVT Limited - Matrix", phone: "+94 354 769 700", address: "MAS Fabric Park, Kurunegala Rd, Thulhiriya", vat: "174877734-7000" },
-  { name: "Lankem Ceylon PLC", phone: "+943 756 470 002", address: "Industrial Zone West, Makadura, Gonavila" },
-  { name: "Keells Food Products PLC", phone: "+94 374 933 250", address: "Kandetiya Road, Makandura" },
-  { name: "TRISCHEL FABRIC (PVT) LTD", phone: "+94 114 768 720", address: "MAS Fabric Park, Kurunegala Road, Thulhiriya" },
-  { name: "Metshu Exports (Pvt) Ltd", phone: "+94 312 298 633", address: "Daraluwa, Daraluwa" },
-  { name: "NDC Exports Pvt Ltd", phone: "+94 372 285 774", address: "Nadalagamuwa, Wadumunnegedara" },
-  { name: "Nestle Lanka Ltd (Makandura Branch)", phone: "+94 117 794 500", address: "Makandura, Gonawila" },
-  { name: "OMAGA LINE LTD", phone: "+94 112 565 951", address: "Irabadagama, Sandalankawa" },
-  { name: "Unichela Pvt Ltd - Thurulie Division", phone: "+94 354 768 601", address: "MAS Fabric Park, Kurunegala Rd, Thulhiriya", vat: "114028720-7000" },
-  { name: "MAS Intimates - Slimtex Division", phone: "+94 374 942 222", address: "No: 134, Lionel Jayathilake Mawatha, Kuliyapitiya" },
-  { name: "Silvermill Group of Companies (Pvt) Ltd", phone: "+94 337 389 377", address: "Loluwagoda Mills, Loluwagoda" },
-  { name: "Wanasinghe Holdings Pvt Ltd", phone: "+94 372 245 325", address: "Bowaththa-Siripella Road, Yakvila", vat: "101225933" },
-];
 
 function makeLineItem(item = {}) {
   const row = document.createElement("div");
@@ -111,7 +56,7 @@ function makeLineItem(item = {}) {
   reference.setAttribute("aria-label", "Item reference");
   reference.value = item.ref ?? "";
 
-  const description = companyProfile?.itemCategories
+  const description = companyProfile.itemCategories.length
     ? document.createElement("select")
     : document.createElement("textarea");
   if (description instanceof HTMLSelectElement) {
@@ -130,6 +75,11 @@ function makeLineItem(item = {}) {
     description.placeholder = "Description";
   }
   description.setAttribute("aria-label", "Item description");
+  // An old quotation may use a category that has since been removed.
+  if (description instanceof HTMLSelectElement && item.description &&
+      !companyProfile.itemCategories.includes(item.description)) {
+    description.append(new Option(item.description, item.description));
+  }
   description.value = item.description ?? "";
 
   const quantity = document.createElement("input");
@@ -173,6 +123,7 @@ function makeLineItem(item = {}) {
     } else {
       row.remove();
     }
+    markChanged();
     updatePreview();
   });
 
@@ -311,13 +262,15 @@ function updatePreview() {
   setPreviewValue("tax-label", `${new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(taxRate)}%`);
   setPreviewValue("total", formatMoney(total));
 
-  window.clearTimeout(updatePreview.saveTimeout);
-  saveStatus.textContent = "Saving…";
-  updatePreview.saveTimeout = window.setTimeout(saveDraft, 200);
 }
 
-function saveDraft() {
-  const draft = {
+function setSaveStatus(message, isError = false) {
+  saveStatus.textContent = message;
+  saveStatus.classList.toggle("error", isError);
+}
+
+function collectContent() {
+  return {
     fields: Object.fromEntries(new FormData(form).entries()),
     items: [...itemsContainer.querySelectorAll(".line-row")].map((row) => {
       const [ref, description, quantity, price, unit] = row.querySelectorAll("input, textarea, select");
@@ -330,22 +283,97 @@ function saveDraft() {
       };
     }),
   };
+}
+
+// New documents are autosaved as a draft. Saved documents change only when Save is pressed.
+function markChanged() {
+  if (!ready) return;
+  dirty = true;
+  if (documentId) {
+    setSaveStatus("Unsaved changes");
+    return;
+  }
+  setSaveStatus("Saving draft…");
+  draftPending = true;
+  window.clearTimeout(draftTimeout);
+  draftTimeout = window.setTimeout(saveDraft, 600);
+}
+
+function saveDraft({ keepalive = false } = {}) {
+  window.clearTimeout(draftTimeout);
+  if (!draftPending || documentId) return draftQueue;
+  draftPending = false;
+  const body = collectContent();
+  const send = async () => {
+    try {
+      await api(`${billerUrl}/draft`, { method: "PUT", body, keepalive });
+      if (!draftPending && !documentId) setSaveStatus("Draft saved");
+    } catch (error) {
+      draftPending = true;
+      console.error("Unable to save the draft.", error);
+      setSaveStatus(`Draft not saved: ${error.message}`, true);
+    }
+  };
+  // When the page is closing there is no time to wait for earlier writes.
+  if (keepalive) return send();
+  draftQueue = draftQueue.then(send);
+  return draftQueue;
+}
+
+async function saveDocument() {
+  saveButton.disabled = true;
+  duplicateButton.disabled = true;
+  window.clearTimeout(draftTimeout);
+  draftPending = false;
+  setSaveStatus("Saving…");
   try {
-    localStorage.setItem(storageKey, JSON.stringify(draft));
-    saveStatus.textContent = "All changes saved";
+    await draftQueue;
+    const body = collectContent();
+    // Cleared before the request so that edits made while it runs stay marked.
+    dirty = false;
+    if (documentId) {
+      await api(`/api/documents/${documentId}`, { method: "PUT", body });
+    } else {
+      const created = await api(`${billerUrl}/documents`, { method: "POST", body });
+      documentId = String(created.id);
+      window.history.replaceState(null, "", `?company=${encodeURIComponent(companyId)}&doc=${documentId}`);
+      duplicateButton.hidden = false;
+      await api(`${billerUrl}/draft`, { method: "DELETE" }).catch((error) => console.error("Unable to clear the draft.", error));
+    }
+    setSaveStatus(dirty ? "Unsaved changes" : "Saved to history");
   } catch (error) {
-    saveStatus.textContent = "Could not save in this browser";
-    console.error("Unable to save quotation draft.", error);
+    console.error("Unable to save the document.", error);
+    dirty = true;
+    if (!documentId) {
+      draftPending = true;
+      saveDraft();
+    }
+    setSaveStatus(error.message, true);
+    window.alert(`Not saved. ${error.message}`);
+  } finally {
+    saveButton.disabled = false;
+    duplicateButton.disabled = false;
   }
 }
 
-function saveDraftNow() {
-  window.clearTimeout(updatePreview.saveTimeout);
-  saveDraft();
+// Turns the open document into a new, unsaved one with the next number.
+async function duplicateDocument() {
+  try {
+    const { number } = await api(`${billerUrl}/next-number`);
+    documentId = null;
+    duplicateButton.hidden = true;
+    window.history.replaceState(null, "", `?company=${encodeURIComponent(companyId)}`);
+    if (number) form.elements.number.value = number;
+    form.elements.date.value = today();
+    updatePreview();
+    markChanged();
+  } catch (error) {
+    setSaveStatus(error.message, true);
+  }
 }
 
 function sendEmail(email) {
-  saveDraftNow();
+  saveDraft();
   const documentTitle = form.elements.documentTitle.value;
   const invoiceNumber = form.elements.number.value.trim();
   const total = document.querySelector('[data-preview="total"]').textContent;
@@ -395,196 +423,112 @@ function openEmailRecipientDialog() {
   emailRecipientDialog.showModal();
 }
 
-function readSavedClients() {
-  try {
-    const clients = JSON.parse(localStorage.getItem(clientsStorageKey) || "[]");
-    if (!Array.isArray(clients)) throw new TypeError("Saved clients must be a list.");
-    return clients.filter((client) =>
-      client &&
-      typeof client.id === "string" &&
-      typeof client.name === "string" &&
-      typeof client.address === "string"
-    );
-  } catch (error) {
-    console.error("Unable to read saved clients.", error);
-    setClientStatus("Could not load saved clients from this browser.", true);
-    return [];
-  }
-}
-
-function initializeSavedClients() {
-  try {
-    if (localStorage.getItem(seededClientsStorageKey) === "true") return;
-
-    const clients = JSON.parse(localStorage.getItem(clientsStorageKey) || "[]");
-    if (!Array.isArray(clients)) throw new TypeError("Saved clients must be a list.");
-
-    const savedNames = new Set(
-      clients
-        .filter((client) =>
-          client &&
-          typeof client.id === "string" &&
-          typeof client.name === "string" &&
-          typeof client.address === "string"
-        )
-        .map((client) => client.name.toLocaleLowerCase())
-    );
-    const newClients = defaultClients
-      .filter((client) => !savedNames.has(client.name.toLocaleLowerCase()))
-      .map((client) => ({
-        ...client,
-        email: "",
-        vat: client.vat || "",
-        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      }));
-
-    localStorage.setItem(clientsStorageKey, JSON.stringify([...clients, ...newClients]));
-    localStorage.setItem(seededClientsStorageKey, "true");
-  } catch (error) {
-    console.error("Unable to initialize saved clients.", error);
-    setClientStatus("Could not add the starter clients in this browser.", true);
-  }
-}
-
 function setClientStatus(message, isError = false) {
   clientStatus.textContent = message;
   clientStatus.classList.toggle("error", isError);
 }
 
 function renderSavedClients(selectedId = "") {
-  const clients = readSavedClients();
-  savedClientSelect.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = clients.length ? "Select a saved client…" : "No saved clients yet";
-  savedClientSelect.append(placeholder);
-
-  clients.forEach((client) => {
-    const option = document.createElement("option");
-    option.value = client.id;
-    option.textContent = client.name;
-    savedClientSelect.append(option);
-  });
+  savedClientSelect.replaceChildren(
+    new Option(savedClients.length ? "Select a saved client…" : "No saved clients yet", ""),
+    ...savedClients.map((client) => new Option(client.name, client.id)),
+  );
   savedClientSelect.value = selectedId;
   removeClientButton.disabled = !savedClientSelect.value;
 }
 
-function saveCurrentClient() {
+async function loadClients(selectedId) {
+  savedClients = await api(`${billerUrl}/clients`);
+  renderSavedClients(selectedId);
+}
+
+async function saveCurrentClient() {
   const name = form.elements.clientName.value.trim();
   if (!name) {
     setClientStatus("Enter a client or company name before saving.", true);
     form.elements.clientName.focus();
     return;
   }
-
-  const client = {
-    name,
-    email: form.elements.clientEmail.value.trim(),
-    address: form.elements.clientAddress.value.trim(),
-    phone: form.elements.clientPhone.value.trim(),
-    vat: form.elements.clientVat.value.trim(),
-  };
-  const clients = readSavedClients();
-  const existing = clients.find((saved) => saved.name.toLocaleLowerCase() === name.toLocaleLowerCase());
-  if (existing) {
-    Object.assign(existing, client);
-  } else {
-    client.id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    clients.push(client);
-  }
-
   try {
-    localStorage.setItem(clientsStorageKey, JSON.stringify(clients));
-    const selected = existing ? existing.id : clients.at(-1).id;
-    renderSavedClients(selected);
+    const saved = await api(`${billerUrl}/clients`, {
+      method: "POST",
+      body: {
+        name,
+        email: form.elements.clientEmail.value.trim(),
+        address: form.elements.clientAddress.value.trim(),
+        phone: form.elements.clientPhone.value.trim(),
+        vat: form.elements.clientVat.value.trim(),
+      },
+    });
+    await loadClients(String(saved.id));
     setClientStatus(`Saved “${name}” for next time.`);
   } catch (error) {
     console.error("Unable to save client.", error);
-    setClientStatus("Could not save this client in the browser.", true);
+    setClientStatus(error.message, true);
   }
 }
 
 function loadSelectedClient() {
-  const client = readSavedClients().find((saved) => saved.id === savedClientSelect.value);
+  const client = savedClients.find((saved) => String(saved.id) === savedClientSelect.value);
   removeClientButton.disabled = !client;
   if (!client) return;
   form.elements.clientName.value = client.name;
-  form.elements.clientEmail.value = client.email || "";
+  form.elements.clientEmail.value = client.email;
   form.elements.clientAddress.value = client.address;
-  form.elements.clientPhone.value = client.phone || "";
-  form.elements.clientVat.value = client.vat || "";
+  form.elements.clientPhone.value = client.phone;
+  form.elements.clientVat.value = client.vat;
   setClientStatus(`Loaded “${client.name}”.`);
+  markChanged();
   updatePreview();
 }
 
-function removeSelectedClient() {
-  const selectedId = savedClientSelect.value;
-  if (!selectedId) return;
-  const clients = readSavedClients();
-  const client = clients.find((saved) => saved.id === selectedId);
+async function removeSelectedClient() {
+  const client = savedClients.find((saved) => String(saved.id) === savedClientSelect.value);
   if (!client || !window.confirm(`Remove “${client.name}” from saved clients?`)) return;
-
   try {
-    localStorage.setItem(clientsStorageKey, JSON.stringify(clients.filter((saved) => saved.id !== selectedId)));
-    renderSavedClients();
+    await api(`${billerUrl}/clients/${client.id}`, { method: "DELETE" });
+    await loadClients();
     setClientStatus(`Removed “${client.name}”. The current quotation details are unchanged.`);
   } catch (error) {
     console.error("Unable to remove saved client.", error);
-    setClientStatus("Could not remove this client from the browser.", true);
+    setClientStatus(error.message, true);
   }
 }
 
-function restoreDraft() {
-  let draft;
-  try {
-    draft = JSON.parse(localStorage.getItem(storageKey) || "null");
-  } catch (error) {
-    console.error("Unable to read saved quotation draft.", error);
-    return false;
+function restoreContent(content) {
+  for (const [name, value] of Object.entries(content.fields)) {
+    const field = form.elements.namedItem(name);
+    if (field) field.value = value;
   }
-  if (!draft || typeof draft !== "object") return false;
-
-  if (draft.fields && typeof draft.fields === "object") {
-    for (const [name, value] of Object.entries(draft.fields)) {
-      const field = form.elements.namedItem(name);
-      if (field && typeof value === "string") field.value = value;
-    }
-  }
-  if (!form.elements.accountNumber.value.trim()) {
-    form.elements.accountNumber.value = defaults.accountNumber;
-  }
-  if (Array.isArray(draft.items) && draft.items.length) {
+  if (content.items.length) {
     itemsContainer.replaceChildren();
-    draft.items.forEach(makeLineItem);
+    content.items.forEach(makeLineItem);
   }
-  return true;
 }
 
-function startOver() {
-  if (!window.confirm("Start a new quotation? This will clear the current draft from this browser.")) return;
-  window.clearTimeout(updatePreview.saveTimeout);
-  localStorage.removeItem(storageKey);
-  form.reset();
-  form.elements.number.value = defaults.number;
-  form.elements.documentTitle.value = defaults.documentTitle;
-  form.elements.currency.value = defaults.currency;
-  form.elements.taxRate.value = defaults.taxRate;
-  form.elements.accountNumber.value = defaults.accountNumber;
-  applyCompanyProfile();
-  const today = new Date();
-  form.elements.date.value = "2026-12-06";
-  itemsContainer.replaceChildren();
-  makeLineItem(defaultLineItem);
-  updatePreview();
+async function startOver() {
+  const message = !documentId
+    ? "Start a new quotation? This will clear the current draft."
+    : dirty && "Start a new quotation? Unsaved changes to this one will be lost.";
+  if (message && !window.confirm(message)) return;
+  window.clearTimeout(draftTimeout);
+  draftPending = false;
+  try {
+    await draftQueue;
+    if (!documentId) await api(`${billerUrl}/draft`, { method: "DELETE" });
+    dirty = false;
+    window.location.assign(`quotation.html?company=${encodeURIComponent(companyId)}`);
+  } catch (error) {
+    setSaveStatus(error.message, true);
+  }
 }
 
-function initializeDates() {
-  form.elements.date.value = "2026-12-06";
+function today() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
 function applyCompanyProfile() {
-  if (!companyProfile) return;
-
   document.body.dataset.company = companyId;
   document.title = `${companyProfile.name} Invoice Studio`;
   document.querySelector("#editor-heading").textContent = `${companyProfile.name} invoice builder`;
@@ -613,7 +557,7 @@ function applyCompanyProfile() {
   form.elements.accountNumber.value = companyProfile.accountNumber;
   form.elements.bankBranch.value = companyProfile.bankBranch;
 
-  if (companyProfile.itemCategories) {
+  if (companyProfile.itemCategories.length) {
     const itemsSection = document.querySelector(".items-section");
     itemsSection.querySelector("h2").textContent = "Rice products";
     itemsSection.querySelector(".section-heading p").textContent =
@@ -630,30 +574,28 @@ function applyCompanyProfile() {
   }
 }
 
-const defaultLineItem = companyProfile?.itemCategories
-  ? {
-    ref: "1",
-    description: "",
-    quantity: "1",
-    price: "",
-    unit: companyProfile.unit,
-  }
-  : {
-    ref: "1",
-    description: "10 Ton Crane working charges\nincluding transport charges,\non 06/12/2026. (For 6 Hours)",
-    quantity: "1",
-    price: "60000",
-    unit: "Day",
-  };
+function defaultLineItem() {
+  return companyProfile.itemCategories.length
+    ? { ref: "1", description: "", quantity: "1", price: "", unit: companyProfile.unit }
+    : {
+      ref: "1",
+      description: "10 Ton Crane working charges\nincluding transport charges,\non 06/12/2026. (For 6 Hours)",
+      quantity: "1",
+      price: "60000",
+      unit: "Day",
+    };
+}
 
 document.querySelector("#add-item-button").addEventListener("click", () => {
   makeLineItem();
+  markChanged();
   updatePreview();
 });
 document.querySelector("#print-button").addEventListener("click", () => window.print());
 document.querySelector("#preview-print-button").addEventListener("click", () => window.print());
 document.querySelector("#clear-button").addEventListener("click", startOver);
-document.querySelector("#save-button").addEventListener("click", saveDraftNow);
+document.querySelector("#save-button").addEventListener("click", saveDocument);
+duplicateButton.addEventListener("click", duplicateDocument);
 document.querySelector("#email-button").addEventListener("click", openEmailRecipientDialog);
 document.querySelector("#cancel-email-button").addEventListener("click", () => emailRecipientDialog.close());
 emailRecipientForm.addEventListener("change", updateEmailRecipientInput);
@@ -678,18 +620,52 @@ emailRecipientForm.addEventListener("submit", (event) => {
 document.querySelector("#save-client-button").addEventListener("click", saveCurrentClient);
 savedClientSelect.addEventListener("change", loadSelectedClient);
 removeClientButton.addEventListener("click", removeSelectedClient);
-form.addEventListener("input", updatePreview);
-form.addEventListener("change", updatePreview);
+// The saved-client picker is not part of the quotation itself.
+function onFormEdit(event) {
+  if (event.target !== savedClientSelect) markChanged();
+  updatePreview();
+}
+form.addEventListener("input", onFormEdit);
+form.addEventListener("change", onFormEdit);
+form.addEventListener("submit", (event) => event.preventDefault());
 
-initializeDates();
-form.elements.number.value = defaults.number;
-form.elements.documentTitle.value = defaults.documentTitle;
-form.elements.currency.value = defaults.currency;
-form.elements.taxRate.value = defaults.taxRate;
-form.elements.accountNumber.value = defaults.accountNumber;
-applyCompanyProfile();
-makeLineItem(defaultLineItem);
-restoreDraft();
-initializeSavedClients();
-renderSavedClients();
-updatePreview();
+window.addEventListener("pagehide", () => saveDraft({ keepalive: true }));
+window.addEventListener("beforeunload", (event) => {
+  if (dirty && documentId) event.preventDefault();
+});
+
+async function initialize() {
+  form.inert = true;
+  saveButton.disabled = true;
+  setSaveStatus("Loading…");
+  try {
+    companyProfile = await api(billerUrl);
+    const [content, next] = await Promise.all([
+      api(documentId ? `/api/documents/${encodeURIComponent(documentId)}` : `${billerUrl}/draft`),
+      api(`${billerUrl}/next-number`),
+      loadClients(),
+    ]);
+    if (documentId && content.company !== companyId) throw new Error("This document belongs to another business.");
+
+    form.elements.date.value = today();
+    form.elements.number.value = next.number || defaults.number;
+    form.elements.documentTitle.value = defaults.documentTitle;
+    form.elements.currency.value = defaults.currency;
+    form.elements.taxRate.value = defaults.taxRate;
+    applyCompanyProfile();
+    makeLineItem(defaultLineItem());
+    if (content) restoreContent(content);
+    duplicateButton.hidden = !documentId;
+    updatePreview();
+    ready = true;
+    form.inert = false;
+    saveButton.disabled = false;
+    setSaveStatus(viewing ? "Viewing saved document" : documentId ? "Saved to history" : content ? "Draft restored" : "New draft");
+  } catch (error) {
+    console.error("Unable to open the invoice builder.", error);
+    if (error.status === 401) window.location.assign("login.html");
+    else setSaveStatus(error.message, true);
+  }
+}
+
+initialize();

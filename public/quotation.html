@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f4f4f1" />
     <title>Invoice Builder | Quotation Studio</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ui.css" />
   </head>
   <body>
     <header class="topbar">
@@ -14,9 +15,13 @@
         <span id="brand-name">Invoice<span class="brand-light">Studio</span></span>
       </a>
       <div class="topbar-actions">
-        <span class="save-status" id="save-status" aria-live="polite">All changes saved</span>
-        <button class="button button-quiet" id="clear-button" type="button">Start over</button>
-        <button class="button button-quiet" id="save-button" type="button">Save</button>
+        <span class="save-status" id="save-status" aria-live="polite">Loading…</span>
+        <a class="button button-quiet" href="index.html">Businesses</a>
+        <a class="button button-quiet" href="history.html">History</a>
+        <a class="button button-quiet" id="edit-link" hidden>Edit</a>
+        <button class="button button-quiet" id="clear-button" type="button">New</button>
+        <button class="button button-quiet" id="duplicate-button" type="button" hidden>Duplicate</button>
+        <button class="button button-quiet" id="save-button" type="button">Save to history</button>
         <button class="button button-quiet" id="email-button" type="button">Send mail</button>
         <button class="button button-primary" id="print-button" type="button">
           <span aria-hidden="true">↗</span> Save as PDF
@@ -241,7 +246,7 @@
             </div>
           </section>
         </form>
-        <p class="privacy-note"><span aria-hidden="true">⌑</span> Your invoice and saved clients stay in this browser only.</p>
+        <p class="privacy-note"><span aria-hidden="true">⌑</span> Press “Save to history” to keep this document.</p>
       </section>
 
       <aside class="preview-panel" aria-label="Live quotation preview">
@@ -383,6 +388,7 @@
         </div>
       </form>
     </dialog>
+    <script src="common.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

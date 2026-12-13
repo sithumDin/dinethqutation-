@@ -1,0 +1,106 @@
+/* App screens only. Everything is inside "screen" rules and nothing targets the invoice
+   (.paper and its contents), so printing and the invoice template are unaffected. */
+@media screen {
+  .app-header { position: sticky; top: 0; z-index: 20; }
+  .app-nav { display: flex; align-items: center; gap: 4px; }
+  .app-nav form { margin: 0; }
+  .nav-link { border: 0; border-radius: 8px; padding: 9px 13px; background: transparent; color: #56645e; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .nav-link:hover { background: #f1f4f1; color: var(--ink); }
+  .nav-link[aria-current="page"] { background: var(--mint); color: var(--green-dark); }
+
+  .button { border-radius: 8px; font-size: 12.5px; white-space: nowrap; }
+  .client-action { font-size: 12px; min-height: 34px; border-radius: 7px; }
+
+  /* Builder: larger text and each step on its own card */
+  .editor .form-section { margin-bottom: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .editor .section-heading h2 { font-size: 15px; }
+  .editor .section-heading p, .editor .heading-copy, .editor .privacy-note { font-size: 12px; }
+  .editor .section-number { display: grid; place-items: center; flex: 0 0 26px; height: 26px; padding: 0; border-radius: 50%; background: var(--mint); color: var(--green-dark); }
+  .field { font-size: 12px; }
+  .client-status, .totals-note { font-size: 11.5px; }
+  .add-item-button { font-size: 12.5px; }
+
+  /* History */
+  .list-page h1 { margin-bottom: 4px; }
+  .list-page > .heading-copy { font-size: 13px; }
+  .list-filters { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .list-filters > * { margin-bottom: 0 !important; }
+  .list-page .client-status { margin: 4px 0 8px; }
+  .table-scroll { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .table-scroll[hidden] { display: none; }
+  .list-table { font-size: 13px; }
+  .list-table th { background: #f7f8f6; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+  .list-table td { padding: 12px 10px; }
+  .list-table tbody tr:hover { background: #fafcfa; }
+  .list-table tbody tr:last-child td { border-bottom: 0; }
+  .number-link { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+  .number-link:hover { text-decoration: underline; }
+  .list-actions { justify-content: flex-end; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; background: var(--mint); color: var(--green-dark); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-quotation { background: #e8eefb; color: #27498c; }
+  .empty-state { padding: 48px 20px; border: 1px dashed #cfd8d1; border-radius: 12px; background: #fff; text-align: center; }
+  .empty-state[hidden] { display: none; }
+  .empty-state p { color: var(--muted); font-size: 13px; }
+
+  /* Home */
+  .business-picker { padding-top: 48px; }
+  .recent { margin-top: 38px; }
+  .recent-heading { display: flex; justify-content: space-between; align-items: baseline; }
+  .recent-heading h2 { margin: 0 0 12px; font: 700 17px "Manrope", sans-serif; }
+  .recent-heading a { color: var(--green); font-size: 13px; font-weight: 600; text-decoration: none; }
+  .recent-list { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .recent-row { display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px 130px; gap: 14px; align-items: center; padding: 13px 18px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 13px; text-decoration: none; }
+  .recent-row:last-child { border-bottom: 0; }
+  .recent-row:hover { background: #fafcfa; }
+  .recent-row .badge { justify-self: start; }
+  .recent-main { display: grid; gap: 3px; min-width: 0; }
+  .recent-main > span, .recent-date { color: var(--muted); font-size: 12px; }
+  .recent-main > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-total { text-align: right; }
+  .recent-empty { margin: 0; padding: 24px; color: var(--muted); font-size: 13px; text-align: center; }
+
+  /* Billers and sign-in */
+  #biller-form { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .login-card { box-shadow: 0 16px 44px #28342b14; }
+  .login-card h1 { color: var(--green-dark); }
+
+  /* Viewing a saved document */
+  .view-mode .editor, .view-mode .view-hidden { display: none; }
+  .view-mode .workspace { display: flex; justify-content: center; }
+  .view-mode .preview-panel { position: static; width: min(100%, 760px); }
+}
+
+@media screen and (min-width: 761px) {
+  .field input, .field textarea, .field select { font-size: 13px; }
+}
+
+@media screen and (min-width: 1051px) {
+  .item-header, .line-row { grid-template-columns: 36px minmax(100px, 1fr) 54px 82px 48px 94px 20px; }
+  .item-header { font-size: 9px; }
+  .line-row input, .line-row textarea, .line-row select { height: 36px; font-size: 12px; }
+  .line-amount { font-size: 11.5px; }
+}
+
+@media screen and (max-width: 980px) {
+  .view-mode .preview-panel { width: min(100%, 600px); }
+}
+
+@media screen and (max-width: 760px) {
+  .app-header { position: static; }
+  .app-nav { justify-content: space-between; }
+  .app-nav .nav-link { padding-inline: 9px; }
+  .recent-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .recent-row .badge, .recent-date { display: none; }
+  .list-table thead { display: none; }
+  .list-table, .list-table tbody, .list-table tr, .list-table td { display: block; }
+  .list-table tr { padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .list-table td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 10px; border: 0; text-align: right; }
+  .list-table td[data-label]::before { content: attr(data-label); color: var(--muted); }
+  .list-actions { width: 100%; }
+}
+
+/* Any logo size, including uploaded ones, stays inside its home card. */
+@media screen {
+  .business-logo { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .business-logo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+}

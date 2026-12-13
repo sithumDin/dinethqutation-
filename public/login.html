@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in | Invoice Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <main class="login-card">
+      <h1>Invoice Studio</h1>
+      <p>Enter the team password to continue.</p>
+      <p class="login-error" id="login-error" role="alert"></p>
+      <form method="post" action="/login">
+        <label class="field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" required autofocus />
+        </label>
+        <button class="button button-primary" type="submit">Sign in</button>
+      </form>
+    </main>
+    <script>
+      const error = new URLSearchParams(window.location.search).get("error");
+      if (error) {
+        document.querySelector("#login-error").textContent = error === "locked"
+          ? "Too many attempts. Try again in 15 minutes."
+          : "Wrong password.";
+      }
+    </script>
+  </body>
+</html>

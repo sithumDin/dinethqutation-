@@ -1,0 +1,17 @@
+[Unit]
+Description=Invoice Studio
+After=network.target mysql.service mariadb.service
+
+[Service]
+User=invoice
+WorkingDirectory=/opt/invoice-studio
+ExecStart=/usr/bin/node --env-file=.env server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

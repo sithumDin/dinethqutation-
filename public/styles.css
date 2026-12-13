@@ -458,3 +458,28 @@ body[data-company="jayalath-rice-mills"] .invoice-total-strip {
   .preview-panel { position: static; width: 210mm; margin: 0; }
   .paper { width: 210mm; height: 297mm; margin: 0; aspect-ratio: auto; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+a.button { text-decoration: none; text-align: center; }
+.button:disabled { opacity: .55; cursor: default; }
+.button[hidden] { display: none; }
+.save-status.error { display: block; color: #a3463d; }
+.login-card { width: min(360px, calc(100% - 32px)); margin: 14vh auto; padding: 30px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.login-card p { color: var(--muted); font-size: 12px; }
+.login-card form { display: grid; gap: 14px; }
+.login-card .field input { font-size: 16px; }
+.login-card .login-error { min-height: 14px; margin: 0 0 8px; color: #a3463d; }
+.list-page { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 60px; }
+.list-page-narrow { width: min(640px, calc(100% - 32px)); }
+.list-page form > * { margin-bottom: 14px; }
+.list-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.list-filters .field { flex: 1 1 220px; }
+.table-scroll { overflow-x: auto; margin-bottom: 14px; }
+.list-table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12px; }
+.list-table th, .list-table td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.list-table th { color: var(--muted); font-size: 10px; }
+.list-actions { display: flex; gap: 6px; }
+.list-actions .client-action { display: inline-flex; align-items: center; min-height: 30px; text-decoration: none; }
+.logo-preview { display: block; max-width: 220px; max-height: 110px; object-fit: contain; }
+.logo-preview[hidden] { display: none; }
+a.button { display: inline-flex; align-items: center; justify-content: center; }
+.list-page-narrow .heading-copy { margin-bottom: 18px; }

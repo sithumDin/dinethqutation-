@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>History | Invoice Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body>
+    <header class="topbar app-header">
+      <a class="brand" href="index.html" aria-label="Invoice Studio home">Invoice<span class="brand-light">Studio</span></a>
+      <nav class="app-nav" aria-label="Main">
+        <a class="nav-link" href="index.html">Businesses</a>
+        <a class="nav-link" href="history.html" aria-current="page">History</a>
+        <a class="nav-link" href="billers.html">Billers</a>
+        <form method="post" action="/logout"><button class="nav-link" type="submit">Log out</button></form>
+      </nav>
+    </header>
+    <main class="list-page">
+      <h1>Quotation &amp; invoice history</h1>
+      <p class="heading-copy">Every document you have saved. View to print it again, or edit to change it.</p>
+      <form class="list-filters" id="filters">
+        <label class="field">
+          <span>Business</span>
+          <select name="company"><option value="">All businesses</option></select>
+        </label>
+        <label class="field">
+          <span>Type</span>
+          <select name="type">
+            <option value="">All types</option>
+            <option value="QUOTATION">Quotations</option>
+            <option value="TAX INVOICE">Tax invoices</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Search number or client</span>
+          <input name="search" type="search" />
+        </label>
+      </form>
+      <p class="client-status" id="status" role="status"></p>
+      <div class="empty-state" id="empty" hidden>
+        <strong>No documents to show</strong>
+        <p>Open a business, fill in a quotation and press “Save to history”.</p>
+        <a class="button button-primary" href="index.html">Create a document</a>
+      </div>
+      <div class="table-scroll" id="table">
+        <table class="list-table">
+          <thead>
+            <tr><th>Date</th><th>Number</th><th>Type</th><th>Business</th><th>Client</th><th>Total</th><th></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <button class="button button-quiet" id="more-button" type="button" hidden>Show more</button>
+    </main>
+    <script src="common.js"></script>
+    <script src="documents.js"></script>
+    <script src="history.js"></script>
+  </body>
+</html>

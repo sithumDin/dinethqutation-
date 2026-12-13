@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>Choose a business | Invoice Studio</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ui.css" />
+    <script>
+      if (new URLSearchParams(window.location.search).has("company")) {
+        window.location.replace(`quotation.html${window.location.search}${window.location.hash}`);
+      }
+    </script>
+  </head>
+  <body class="landing-page">
+    <header class="topbar app-header">
+      <a class="brand" href="index.html" aria-label="Invoice Studio home">Invoice<span class="brand-light">Studio</span></a>
+      <nav class="app-nav" aria-label="Main">
+        <a class="nav-link" href="index.html" aria-current="page">Businesses</a>
+        <a class="nav-link" href="history.html">History</a>
+        <a class="nav-link" href="billers.html">Billers</a>
+        <form method="post" action="/logout"><button class="nav-link" type="submit">Log out</button></form>
+      </nav>
+    </header>
+    <main class="business-picker">
+      <div class="business-picker-heading">
+        <p class="eyebrow">BUSINESS WORKSPACES</p>
+        <h1>Choose a business</h1>
+        <p>Pick a business to create and manage its invoices and quotations.</p>
+      </div>
+      <section class="business-grid" id="business-grid" aria-label="Available business invoice builders"></section>
+      <section class="recent" aria-labelledby="recent-title">
+        <div class="recent-heading">
+          <h2 id="recent-title">Recent documents</h2>
+          <a href="history.html">View all history →</a>
+        </div>
+        <div class="recent-list" id="recent-list"></div>
+      </section>
+    </main>
+    <script src="common.js"></script>
+    <script src="documents.js"></script>
+    <script src="home.js"></script>
+  </body>
+</html>
