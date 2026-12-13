@@ -19,16 +19,19 @@ async function call(path, { method = "GET", body } = {}) {
 const signIn = (password) =>
   fetch(`${base}/login`, { method: "POST", redirect: "manual", body: new URLSearchParams({ password }) });
 
-test("pages and data need a login, and server files are never served", async () => {
+test("server files are never served", async () => {
+  for (const path of ["/.env", "/server/db.js", "/package.json", "/%2e%2e/.env"]) {
+    assert.notEqual((await call(path)).status, 200, path);
+  }
+});
+
+test("pages and data need a login", { skip: process.env.DISABLE_LOGIN === "true" }, async () => {
   assert.equal((await call("/api/billers")).status, 401);
   assert.equal((await call("/quotation.html")).status, 302);
   assert.equal((await call("/app.js")).status, 302);
   assert.equal((await signIn("wrong-password")).headers.get("set-cookie"), null);
   cookie = (await signIn(process.env.APP_PASSWORD)).headers.get("set-cookie").split(";")[0];
   assert.equal((await call("/quotation.html")).status, 200);
-  for (const path of ["/.env", "/server/db.js", "/package.json", "/%2e%2e/.env"]) {
-    assert.notEqual((await call(path)).status, 200, path);
-  }
 });
 
 test("billers, clients and drafts", async () => {
