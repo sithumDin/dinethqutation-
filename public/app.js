@@ -208,6 +208,10 @@ function updatePreview() {
   setPreviewValue("date", dateForPreview(String(data.get("date") || "")));
 
   const rows = [...itemsContainer.querySelectorAll(".line-row")];
+  // Lets a business layout leave out labels that have nothing after them.
+  for (const [field, selector] of [["clientVat", ".party-vat:not(.business-vat)"], ["vendorCode", ".invoice-date-row > div:first-child"]]) {
+    document.querySelector(selector).classList.toggle("is-empty", !form.elements[field].value.trim());
+  }
   document.querySelector(".invoice-company-details > b").hidden = !form.elements.businessRegistration.value.trim();
   const hasBankInformation = [
     form.elements.bankName.value,

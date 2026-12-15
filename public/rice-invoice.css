@@ -1,0 +1,53 @@
+/* Invoice layout for Jayalath Rice Mills only. Sizes are in cqw, relative to the A4 sheet. */
+body[data-company="jayalath-rice-mills"] {
+  & .paper { --rice-green: #1f6b2b; --rice-red: #b51f2b; --rice-tint: #f1f7ef; --rice-line: #cfdccb; border-top: 1.2cqw solid var(--rice-green); }
+
+  /* Header: white, so the logo and details are easy to read */
+  & .invoice-banner { height: 30cqw; padding: 2cqw 3cqw 0; color: #1c2825; background: #fff; }
+  & .invoice-banner::after { display: none; }
+  & .invoice-company-row { grid-template-columns: 15cqw minmax(0, 1fr) 24cqw; column-gap: 2.5cqw; }
+  & .invoice-logo-frame { width: 15cqw; height: 15cqw; }
+  & .invoice-company-details { align-self: center; padding: 0; gap: .8cqw; font-size: 2.1cqw; }
+  & .invoice-company-details strong { color: var(--rice-green); font: 800 4.3cqw/1.15 "Manrope", sans-serif; }
+  & .invoice-contact { align-self: center; padding: 0; font-size: 2.2cqw; font-weight: 700; }
+  & .invoice-title-row { align-items: center; margin: 2cqw 0 0; min-height: 9cqw; padding: 1cqw 2cqw; border-radius: 1.2cqw; color: #fff; background: var(--rice-green); }
+  & .invoice-title-row h2 { color: #fff; font-size: 4.6cqw; letter-spacing: .25cqw; }
+  & .invoice-references { gap: .5cqw; font-size: 2.3cqw; }
+
+  /* Body */
+  & .invoice-content { inset: 30cqw 0 0; padding: 2cqw 3cqw 0; }
+  & .invoice-date-row { justify-content: flex-end; gap: 4cqw; padding: 0 0 1.8cqw; font-size: 2.2cqw; }
+  & .invoice-date-row > div:first-child { margin-right: auto; }
+  & .invoice-parties { gap: 3cqw; min-height: 0; padding-bottom: 2.2cqw; }
+  & .party-block { padding: 1.6cqw 2cqw; border-radius: 1.2cqw; color: #24322a; background: var(--rice-tint); font-size: 2.2cqw; line-height: 1.4; }
+  & .party-block h3 { margin-bottom: .6cqw; color: var(--rice-green); font-size: 2cqw; letter-spacing: .2cqw; text-transform: uppercase; }
+  & .party-block h3 + div { font-size: 2.6cqw; font-weight: 700; }
+  & .party-vat { margin-top: .8cqw; font-size: 2.1cqw; }
+  & .party-vat.is-empty, & .invoice-date-row > .is-empty { visibility: hidden; height: 0; margin: 0; }
+
+  /* Items */
+  & .invoice-items { font-size: 2.15cqw; }
+  & .invoice-items th, & .invoice-items td { border: 0; border-bottom: .15cqw solid var(--rice-line); }
+  & .invoice-items th { padding: .5cqw 1cqw; background: var(--rice-green); font-size: 2.05cqw; font-weight: 700; }
+  & .invoice-items td { height: 4.3cqw; padding: .7cqw 1cqw; color: #222; vertical-align: middle; }
+  & .invoice-items tbody tr:nth-child(even) { background: var(--rice-tint); }
+  & .invoice-items th:nth-child(1), & .invoice-items td:nth-child(1) { width: 7%; }
+  & .invoice-items th:nth-child(2), & .invoice-items td:nth-child(2) { width: 32%; }
+  & .invoice-items th:nth-child(3), & .invoice-items td:nth-child(3) { width: 13%; text-align: right; }
+  & .invoice-items th:nth-child(4), & .invoice-items td:nth-child(4) { width: 23%; text-align: right; }
+  & .invoice-items th:nth-child(5), & .invoice-items td:nth-child(5) { width: 25%; text-align: right; }
+
+  /* Totals, payment and signature */
+  & .invoice-lower { grid-template-columns: 48% 46%; margin-top: 2.5cqw; }
+  & .invoice-note-block { min-height: 10cqw; }
+  & .invoice-note-block > span { border-bottom-color: var(--rice-line); }
+  & .payment-method { border-width: .2cqw; border-radius: 1.2cqw; }
+  & .payment-info-title { border-radius: 1.2cqw; }
+  & .totals-box { padding: .8cqw 2cqw; border: .2cqw solid var(--rice-line); border-radius: 1.2cqw; font-size: 2.2cqw; }
+  & .totals-box .total-including-vat { display: none; }
+  & .invoice-total-strip { justify-content: space-between; margin-top: 1cqw; padding: 1.4cqw 2cqw; border-radius: 1.2cqw; background: var(--rice-red); font: 800 3.1cqw "Manrope", sans-serif; letter-spacing: 0; }
+  & .amount-in-words { min-height: 0; margin-top: 1cqw; padding: 1.2cqw; border: .2cqw dashed var(--rice-line); border-radius: 1.2cqw; font-size: 2cqw; font-style: italic; }
+  & .signature-area { display: flex; min-height: 9cqw; align-items: flex-end; justify-content: center; }
+  & .signature-area::after { width: 75%; padding-top: .8cqw; border-top: .15cqw solid #555; color: #444; content: "Authorised signature"; font-size: 1.9cqw; text-align: center; }
+  & .invoice-footer { right: 3cqw; bottom: 2cqw; left: 3cqw; padding-top: 1.4cqw; border-top: .35cqw solid var(--rice-green); font-size: 3.2cqw; font-weight: 700; }
+}
